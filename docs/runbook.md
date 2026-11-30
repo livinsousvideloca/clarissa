@@ -148,13 +148,14 @@ claude --model <LOCAL_MODEL>
 
 | # | Item | Why | Status |
 |---|---|---|---|
-| H1 | Disable key expiry for `studio` in the Tailscale admin console | Its node key otherwise expires 2027-05-29 and the server drops off the tailnet | Open |
+| H1 | Disable key expiry for `studio` in the Tailscale admin console | Otherwise its node key expires and the server drops off the tailnet | Done: checked 2026-11-30, the Studio's own key has no expiry |
 | H2 | Bind Open WebUI to the tailnet only (`tailscale serve` to `127.0.0.1:3000`, publish the container on `127.0.0.1:3000:8080`) | It is reachable from the home LAN today | Open; needs a container recreate, flag first |
 | H3 | Run the dashboard with `DASH_BIND=127.0.0.1` behind `tailscale serve` | Same reason as H2 | Open |
 | H4 | Tailscale ACL: only your user's devices reach the Studio's ports | Defense in depth if a device is ever shared into the tailnet | Open |
 | H5 | Move the file named "SSH key" out of `~/dev/home_ai_lab/` (not read by Claude) | If it holds a private key, it belongs in `~/.ssh` or the password manager, not a project folder | Open, needs Austin |
-| H6 | Put `~/dev/home_ai_lab` under version control (private) | It holds the Day 1 runbook and the dashboard code, with no history or backup | Open |
+| H6 | Put `~/dev/home_ai_lab` under version control (private) | It holds the Day 1 runbook and the dashboard code | Already done: tracked in the private `robotics-tools` repo (checked 2026-11-30). Only `room_layout/` and the "SSH key" file (H5) are untracked |
 | H7 | Time Machine to the 4 TB backup drive | No backup of the Studio yet | Waiting on the December drive |
+| H8 | Re-authenticate or disable key expiry for the MacBook and the iPhone | Their node keys expire 2027-05-29; after that they can't reach the Studio until they sign in again | Open |
 
 ## 6. Known gotchas
 
