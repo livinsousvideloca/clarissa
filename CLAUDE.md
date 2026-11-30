@@ -1,0 +1,38 @@
+# CLAUDE.md: Clarissa homelab
+
+Clarissa is Austin's 24/7 AI homelab: a Mac Studio (M5 Max, 36 GB) that serves local models over Tailscale for use alongside Claude Code, plus client and edge nodes. The full runbook is [docs/runbook.md](docs/runbook.md). Read it before changing anything on a node.
+
+## Ground rules
+
+- **Baseline is done.** Tailscale and the Day 1 network config are operational defaults. Do not re-walk network onboarding unless diagnosing a specific fault.
+- **State assumptions** (node, OS, runtime version, current binding) before giving commands or config changes.
+- **Flag before running** anything destructive, any firewall or routing change, any `tailscale serve`/ACL change, and any service or container restart. Say what changes, why, how to verify and how to roll back.
+- **No public exposure.** No port forwards, no Tailscale Funnel. Prefer loopback + `tailscale serve` over binding to `0.0.0.0`.
+- **No secrets in the repo or chat.** Use `<PLACEHOLDER>` names and environment variables. Never write tailnet IPs, public IPs, serials or keys into this repo; use MagicDNS names.
+- **Protect stability and backups** before system-level or container changes.
+
+## Reaching the nodes
+
+| Name | What | How |
+|---|---|---|
+| `studio` | Mac Studio, always-on core | `ssh studio` (tailnet), `ssh studio-lan` (home), `ssh studio-unlock` (pre-boot FileVault unlock, home only) |
+
+Services on the Studio: Ollama `127.0.0.1:11434`, Open WebUI `:3000`, dashboard `:3100`, Crossfade via Tailscale Serve. See the bindings table in the runbook.
+
+## Useful checks
+
+```bash
+ssh studio 'uptime; ollama ps; docker ps --format "{{.Names}} {{.Status}}"; curl -fsS localhost:3100/healthz'
+ssh studio 'tailscale status | head -5; ollama list; pmset -g batt; df -h /'
+```
+
+## Keeping the docs current
+
+- Something surprised you or broke: add a row to **Known gotchas** in the runbook.
+- A choice was made: add a row to **Decisions**.
+- A node arrived or changed: update the **Nodes** table.
+- Keep notes short and pasteable.
+
+## Out of scope here
+
+The LTspice / Breadboard Bench course app and the PLC (L5x) projects live elsewhere.

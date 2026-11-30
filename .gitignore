@@ -1,0 +1,12 @@
+# Secrets backstop: never commit these
+.env
+*.env
+.env.*
+*.key
+*.pem
+id_*
+!*.pub
+
+# OS / editor
+.DS_Store
+.vscode/

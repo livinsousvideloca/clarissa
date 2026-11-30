@@ -1,0 +1,186 @@
+# Clarissa Homelab Runbook
+
+The living runbook for Clarissa, a 24/7 AI homelab built around a Mac Studio that serves local models alongside Claude Code. It covers what is running, how it is reached, the rules it follows, what has gone wrong, and what comes next.
+
+- **Started:** 2026-11-30
+- **Source of the Day 1 facts:** the launch runbook and launch log in `~/dev/home_ai_lab/studio_setup/README.md` on the MacBook (2026-11-29). This file summarizes it and does not replace it.
+- **Out of scope:** the LTspice / Breadboard Bench course work and the PLC (L5x) projects.
+
+Anything marked **TBD** is a placeholder to fill in. Anything marked **(unverified)** has not been checked on the machine yet.
+
+## 1. Baseline (treat as operational defaults)
+
+### Network
+
+- **Tailscale** connects every node. MagicDNS names are used everywhere, never raw tailnet IPs, so nothing in this repo needs an address.
+- The Studio's tailnet name is `studio`. The MacBook's `~/.ssh/config` has three entries: `studio` (tailnet, works anywhere), `studio-lan` (`studio.local`, home only) and `studio-unlock` (pre-boot FileVault unlock over IPv6, home only).
+- The Studio is on Wi-Fi today with a fixed private MAC and a DHCP reservation. Ethernet (en0) is not connected yet.
+- Day 1 network config and Tailscale setup are complete. Do not re-run onboarding unless diagnosing a specific fault.
+
+### Private bindings only
+
+Nothing is exposed to the internet. No router port forwards, no Tailscale Funnel. A service is reachable from the tailnet either by binding to loopback and publishing it with `tailscale serve`, or (less preferred) by binding to all interfaces behind the macOS firewall, which also exposes it to the home LAN.
+
+| Service | Port | Current binding | Target | Notes |
+|---|---|---|---|---|
+| SSH (Remote Login) | 22 | all interfaces, key + password | keep | Password login stays on: FileVault unlock over SSH needs it. |
+| Ollama API | 11434 | loopback (app default) | loopback + `tailscale serve` (Stage 1) | Do not turn on "Expose Ollama to the network" unless Stage 1's serve route fails. |
+| Open WebUI | 3000 | all interfaces (`-p 3000:8080`) | tailnet only | LAN-visible today. See hardening item H2. |
+| Clarissa dashboard | 3100 | all interfaces (`DASH_BIND=0.0.0.0`) | tailnet only | Read-only page. See H3. |
+| Crossfade media server | 8765 | loopback, published with `tailscale serve` | keep | Already follows the target pattern. |
+| Screen Sharing | 5900 | all interfaces | keep (LAN + tailnet) | |
+
+### Secrets handling
+
+- No secrets in this repo, in chat transcripts, or in plaintext config. Use `<PLACEHOLDER>` names in docs and environment variables at runtime.
+- Passwords, the FileVault recovery key and the serial number live in the password manager.
+- Runtime secrets on a node go in `~/.config/clarissa/env` (`chmod 600`, never committed) or in the macOS keychain, read with `security find-generic-password -s <SERVICE> -w`.
+- The repo's `.gitignore` blocks `.env`, `*.env`, `*.key` and `*.pem` as a backstop.
+
+## 2. Nodes
+
+Fill in the TBD cells as nodes arrive. Keep addresses out: names only.
+
+| Node | Role | Hardware | OS | Tailnet name | Status |
+|---|---|---|---|---|---|
+| Mac Studio | Always-on core: models, Open WebUI, dashboard, Crossfade, storage | M5 Max 18C CPU / 32C GPU, 36 GB unified memory (460 GB/s), 512 GB SSD, Mac17,14 (MHL64LL/A) | macOS 27.2.1 | `studio` | Live since 2026-11-29 |
+| MacBook Pro (2019, Intel) | Client until the Air arrives | TBD | TBD | TBD | Live, on the tailnet |
+| MacBook Air M2 16 GB | macOS work node | — | — | TBD | Planned (March) |
+| Dell 16 Plus | x86 Windows lab (Network+ / Security+ VMs) | TBD | Windows 11 Pro (planned) | TBD | TBD |
+| NAS (TrueNAS) | Backups, media library | Used small desktop + 2 × 8 TB | TrueNAS | TBD | Planned (April) |
+| Jetson Orin Nano Super | Edge / CUDA node for the ArmPi | — | JetPack | TBD | Planned (May) |
+| Raspberry Pi / Arduino / other boards | Microcontroller and embedded projects | TBD | TBD | TBD | TBD |
+
+**Power:** the Studio is on a battery outlet of a CyberPower CP1350PFCLCD UPS, linked by USB. macOS shuts down at 50% UPS battery. A 54-second pull test under full GPU load passed on 2026-11-29.
+
+**Storage:** keep model downloads under about 150 GB until the external 2 TB SSD arrives (December plan).
+
+## 3. Routines
+
+### After any restart (FileVault is on, decided 2026-11-29)
+
+1. From the MacBook, on the home network: `ssh studio-unlock`, then the account password. Expect "System successfully unlocked".
+2. Log in once at the Studio (keyboard, or Screen Sharing if it works at the login window, untested). Ollama, Tailscale, OrbStack and the dashboard start only after a login.
+3. Verify from the MacBook:
+
+```bash
+ssh studio 'uptime; ollama ps; docker ps --format "{{.Names}} {{.Status}}"; curl -fsS localhost:3100/healthz'
+```
+
+Tailscale cannot help with step 1, because it does not run until someone logs in. A restart while away from home means the Studio stays down until you are back.
+
+### Health check (any time)
+
+```bash
+ssh studio 'tailscale status | head -5; ollama list; pmset -g batt; df -h /'
+```
+
+## 4. Local models with Claude Code: staged plan
+
+Assumptions: Ollama (app, 0.40.19 on Day 1) stays the primary runtime on the Studio; Claude Code runs on the MacBook (and later the Air), not on the Studio itself; every path stays inside the tailnet.
+
+### Stage 0: where things stand (done 2026-11-29)
+
+- Ollama app with `qwen3:8b`: 74.5 tokens/s, 100% GPU, 32K context.
+- Open WebUI in OrbStack on :3000, reaching Ollama at `host.docker.internal:11434`.
+- Dashboard on :3100.
+
+### Stage 1: reach Ollama over the tailnet without exposing it to the LAN
+
+Keep Ollama on loopback and publish it with Tailscale Serve, the same way Crossfade is published.
+
+```bash
+# On the Studio. Publishes http://studio.<TAILNET>.ts.net:11434 to tailnet members only.
+tailscale serve --bg --http=11434 http://127.0.0.1:11434
+tailscale serve status
+```
+
+Verify from the MacBook:
+
+```bash
+curl -fsS http://studio.<TAILNET>.ts.net:11434/api/tags | head -c 300
+```
+
+Roll back with `tailscale serve --http=11434 off`.
+
+**(unverified)** Ollama checks the `Host` header when it listens on loopback and may answer 403 to a proxied tailnet name. If it does, the fallback is to set `OLLAMA_HOST=0.0.0.0:11434` (launchctl `setenv` for the app), which also makes it LAN-visible; record whichever works in the gotchas log. Changing `OLLAMA_HOST` needs an Ollama restart: flag it before doing it.
+
+Then add a Tailscale ACL so only your own devices reach `studio:11434` (hardening item H4).
+
+### Stage 2: let Claude Code use local models
+
+Two routes, in order of usefulness.
+
+**2a. Local models as tools Claude Code can call (recommended first).** Claude Code stays on Claude for planning and editing, and hands bulk or private work (summarizing large logs, classifying files, embeddings, quick drafts) to the Studio through an MCP server that wraps the Ollama API. Steps:
+
+1. Pick an Ollama MCP server, or write a small one in this repo (`tools/ollama-mcp/`) that exposes `generate`, `chat` and `embed` against `OLLAMA_URL`.
+2. Register it in Claude Code with `OLLAMA_URL` taken from the environment, never hard-coded.
+3. Write down in `CLAUDE.md` which tasks go local and which model to use for each.
+
+**2b. Point Claude Code itself at a local model (experiment).** Recent Ollama releases speak the Anthropic Messages API, so Claude Code can run against a local model in a separate shell:
+
+```bash
+# A throwaway shell only. Do not put these in your normal shell profile.
+export ANTHROPIC_BASE_URL=http://studio.<TAILNET>.ts.net:11434
+export ANTHROPIC_AUTH_TOKEN=<ANY_NON_EMPTY_VALUE>
+claude --model <LOCAL_MODEL>
+```
+
+**(unverified on 0.40.19)** Check that the endpoint answers before relying on it. Expect much weaker tool use than Claude from 8–35B models: this is for offline work and learning, not daily coding.
+
+### Stage 3: breadth of models
+
+- Keep an inventory table (model, size on disk, context, tokens/s, what it is good at) in `docs/models.md`.
+- Benchmark 8B / 14B / 27–35B models on the same prompts (roadmap Phase 2). On 36 GB, mixture-of-experts models around 30–35B are the ceiling; 70B does not fit.
+- Watch disk: stay under about 150 GB of models until the external SSD, then move Ollama's model store there (`OLLAMA_MODELS`).
+
+### Stage 4: second runtimes and one endpoint
+
+- Try `mlx_lm.server` (OpenAI-compatible) and `llama.cpp`'s `llama-server` for comparison, each on loopback with its own port and a Tailscale Serve route.
+- If more than two runtimes stick, put a single OpenAI/Anthropic-compatible gateway in front so clients use one URL.
+
+### Stage 5: more nodes
+
+- Jetson: CUDA / TensorRT edge inference, reached over the tailnet.
+- Dell / Air: clients only, no model serving.
+
+## 5. Hardening backlog
+
+| # | Item | Why | Status |
+|---|---|---|---|
+| H1 | Disable key expiry for `studio` in the Tailscale admin console | Its node key otherwise expires 2027-05-29 and the server drops off the tailnet | Open |
+| H2 | Bind Open WebUI to the tailnet only (`tailscale serve` to `127.0.0.1:3000`, publish the container on `127.0.0.1:3000:8080`) | It is reachable from the home LAN today | Open; needs a container recreate, flag first |
+| H3 | Run the dashboard with `DASH_BIND=127.0.0.1` behind `tailscale serve` | Same reason as H2 | Open |
+| H4 | Tailscale ACL: only your user's devices reach the Studio's ports | Defense in depth if a device is ever shared into the tailnet | Open |
+| H5 | Move the file named "SSH key" out of `~/dev/home_ai_lab/` (not read by Claude) | If it holds a private key, it belongs in `~/.ssh` or the password manager, not a project folder | Open, needs Austin |
+| H6 | Put `~/dev/home_ai_lab` under version control (private) | It holds the Day 1 runbook and the dashboard code, with no history or backup | Open |
+| H7 | Time Machine to the 4 TB backup drive | No backup of the Studio yet | Waiting on the December drive |
+
+## 6. Known gotchas
+
+Add a row each time something surprises us. Newest at the bottom.
+
+| Date | Area | Symptom | Cause / fix |
+|---|---|---|---|
+| 2026-11-29 | Setup | Setup Assistant could not find the MX Vertical | It will not pair over Bluetooth with its charging cable in. Restarted setup once; fallback is the cable as a wired mouse. |
+| 2026-11-29 | Tailscale | "Start at login" greyed out during onboarding | Set it after onboarding finishes. |
+| 2026-11-29 | FileVault | Locked Studio did not answer at its IPv4 address or `studio.local` | Pre-boot SSH answers only over IPv6. `studio-unlock` in `~/.ssh/config` points at the IPv6 address. If it changes: `ping6 -c2 ff02::1%en0`, then `ndp -an`. |
+| 2026-11-29 | FileVault | After `ssh studio-unlock`, Ollama, Tailscale and OrbStack stayed stopped | SSH unlock does not log in. Log in once at the Studio. |
+| 2026-11-29 | OrbStack | Did not start after login although listed in Login Items | `orb config set app.start_at_login true` |
+| 2026-11-29 | Tailscale CLI | Tailscale app binary prints nothing when run by launchd | Run it with `TAILSCALE_BE_CLI=1`. |
+
+## 7. Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-29 | Keep FileVault on the Studio | Disk encryption over convenience; restarts are rare with the UPS. |
+| 2026-11-29 | macOS installs updates manually | Every restart needs an unlock and a login. |
+
+## 8. Open questions for Austin
+
+1. Is the file named "SSH key" in `~/dev/home_ai_lab/` a private key? If so, should it move to `~/.ssh` or the password manager (H5)?
+2. Is it fine for Open WebUI and the dashboard to stay visible on the home LAN for now, or should H2/H3 happen next?
+3. For Claude Code, which matters more first: offloading work to local models as tools (2a) or running Claude Code against a local model (2b)?
+4. Should the Day 1 runbook and dashboard code move into this repo, or stay in `~/dev/home_ai_lab` with this runbook linking to them?
+5. Which Raspberry Pi, Arduino and other boards do you have now, so the nodes table can list them?
+6. Is a wired Ethernet run to the Studio planned? It would make the pre-boot unlock path more predictable than Wi-Fi.
