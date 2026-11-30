@@ -29,6 +29,8 @@ Nothing is exposed to the internet. No router port forwards, no Tailscale Funnel
 | Clarissa dashboard | 3100 | all interfaces (`DASH_BIND=0.0.0.0`) | tailnet only | Read-only page. See H3. |
 | Crossfade media server | 8765 | loopback, published with `tailscale serve` | keep | Already follows the target pattern. |
 | Screen Sharing | 5900 | all interfaces | keep (LAN + tailnet) | |
+| Hermes gateway (`hermes gateway run`) | random high port + `~/.hermes/gateway.sock` | loopback | keep | Started by Hermes Desktop. Nothing to publish. |
+| Hermes backend (`hermes serve`) | 9119 default | not running | loopback only; reach it through Desktop's SSH connection | Never `--host 0.0.0.0`. If a browser route is ever wanted: loopback + `tailscale serve`, flag first (H9). |
 
 ### Secrets handling
 
@@ -128,6 +130,31 @@ claude --model <LOCAL_MODEL>
 
 **(unverified on 0.40.19)** Check that the endpoint answers before relying on it. Expect much weaker tool use than Claude from 8–35B models: this is for offline work and learning, not daily coding.
 
+### Hermes Agent (Nous) on the Studio
+
+Added 2026-11-30. Hermes runs as user `clarissa` from a source checkout in `~/.hermes/hermes-agent`, CLI wrappers in `~/.local/bin` (`hermes`, plus one alias per profile). All profiles use Ollama on `127.0.0.1:11434` (`qwen3.8:27b`, provider `ollama-launch`). Profiles today: `default`, `clarissa`, `boothby` ("@mentor"), `coder` ("Moss"). Desktop and CLI share the same `~/.hermes` state, so a profile or kanban task made in one shows up in the other.
+
+**Launching Desktop.** `ollama launch hermes-desktop` starts the locally built, ad-hoc-signed `Hermes.app` from `apps/desktop/release/mac-arm64/` as a child of the Terminal that ran it. It prints a `sandbox_extension_issue_file ... Operation not permitted` line and keeps going: see the gotcha below. Do not press Ctrl+C or close that Terminal window, because the app and its gateway stop with it. To launch it detached instead: `open ~/.hermes/hermes-agent/apps/desktop/release/mac-arm64/Hermes.app` (**(unverified)** that it picks up the same profiles without the launcher; the logs show the app resolves `~/.hermes/hermes-agent` itself, so it should).
+
+**Desktop or CLI for agents and teams.** Same engine underneath; pick by task.
+
+| Task | Easier in | Why |
+|---|---|---|
+| Create a bot, name it, give it a title | Desktop | Point and click; `hermes profile create` + `describe` does the same in two commands |
+| Group chats between bots | Desktop | Desktop owns group-chat creation, invites and retries |
+| Kanban boards, swarms (workers → verifier → synthesizer), dispatch daemon, cron | CLI | `hermes kanban ...` and `hermes cron ...` expose every option and can be scripted and logged here |
+| Working from the Intel MacBook, the iPhone or over a slow link | CLI | Works over `ssh studio`; Desktop needs a build for the client |
+| Reproducible setup written into this runbook | CLI | Commands paste; clicks do not |
+
+Recommendation: define profiles and kanban work in the CLI, use Desktop on the Studio (or over Screen Sharing) to watch and to run group chats.
+
+**Remote access, tailnet only.** Nothing new listens on the network for any of these.
+
+1. **CLI over SSH (primary).** `ssh studio`, then `tmux new -A -s hermes` (tmux 3.8 installed 2026-11-30) and run `hermes`, `coder`, `boothby`, `hermes kanban ...`. Detach with Ctrl-b d; the session keeps running. One-shots work without a shell: `ssh studio '~/.local/bin/hermes profile list'`.
+2. **The Desktop window itself.** Screen Sharing to `vnc://studio` over the tailnet (already on, port 5900).
+3. **Hermes Desktop on a client (later).** Desktop has an SSH connection mode: it SSHes to the host and starts `hermes serve` on the host's loopback with a one-shot session token, so the only transport is `ssh studio`. Needs a Desktop build for the client's CPU (the 2019 MacBook is Intel; the current build is arm64 only). **(unverified)** until tried from the Air or a prebuilt x64 installer.
+4. **Not used:** `hermes serve --host 0.0.0.0`, `hermes dashboard` / `webapp` on a LAN bind, Tailscale Funnel, router forwards, or any messaging platform (Discord, Slack, WhatsApp) gateway. If a browser route is ever needed: `hermes serve` on `127.0.0.1:9119` behind `tailscale serve`, flagged first (H9).
+
 ### Stage 3: breadth of models
 
 - Keep an inventory table (model, size on disk, context, tokens/s, what it is good at) in `docs/models.md`.
@@ -156,6 +183,8 @@ claude --model <LOCAL_MODEL>
 | H6 | Put `~/dev/home_ai_lab` under version control (private) | It holds the Day 1 runbook and the dashboard code | Already done: tracked in the private `robotics-tools` repo (checked 2026-11-30). Only `room_layout/` and the "SSH key" file (H5) are untracked |
 | H7 | Time Machine to the 4 TB backup drive | No backup of the Studio yet | Waiting on the December drive |
 | H8 | Re-authenticate or disable key expiry for the MacBook and the iPhone | Their node keys expire 2027-05-29; after that they can't reach the Studio until they sign in again | Open |
+| H9 | If Hermes ever needs a browser route: `hermes serve` on `127.0.0.1:9119` + `tailscale serve`, with Hermes auth on | Keeps the agent backend (which runs tools and shell commands) off the LAN and off the internet | Not needed yet |
+| H10 | Hermes' own security audit warns "SSH password authentication is ENABLED" on every gateway start | Expected: password login is kept for the FileVault SSH unlock (see bindings table). H4's ACL is the mitigation | Accepted, revisit with H4 |
 
 ## 6. Known gotchas
 
@@ -169,6 +198,8 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-11-29 | FileVault | After `ssh studio-unlock`, Ollama, Tailscale and OrbStack stayed stopped | SSH unlock does not log in. Log in once at the Studio. |
 | 2026-11-29 | OrbStack | Did not start after login although listed in Login Items | `orb config set app.start_at_login true` |
 | 2026-11-29 | Tailscale CLI | Tailscale app binary prints nothing when run by launchd | Run it with `TAILSCALE_BE_CLI=1`. |
+| 2026-11-30 | Hermes Desktop | `ollama launch hermes-desktop` prints `sandbox_extension_issue_file failed for .../Hermes Helper.app/Contents/Resources: 1 (Operation not permitted)` and looks like it failed | Not a failure: the app launched and stayed up (checked over SSH: `Hermes.app` frontmost, gateway ready, 4 profiles running). The line is Chromium's helper sandbox logging to stderr, most likely because the locally built app is ad-hoc signed and runs from `~/.hermes` rather than `/Applications` (cause not confirmed). No quarantine xattr on the bundle (only `com.apple.provenance`). Fix: none needed. Leave that Terminal open (Ctrl+C or closing it stops the app), or launch with `open .../Hermes.app`. |
+| 2026-11-30 | Hermes CLI | `hermes` not found in a non-interactive `ssh studio '...'` | Wrappers live in `~/.local/bin`, which only the login shell adds. Use the full path: `ssh studio '~/.local/bin/hermes ...'`. |
 
 ## 7. Decisions
 
@@ -176,6 +207,7 @@ Add a row each time something surprises us. Newest at the bottom.
 |---|---|---|
 | 2026-11-29 | Keep FileVault on the Studio | Disk encryption over convenience; restarts are rare with the UPS. |
 | 2026-11-29 | macOS installs updates manually | Every restart needs an unlock and a login. |
+| 2026-11-30 | Hermes is reached remotely only through `ssh studio` (CLI in tmux, or Desktop's SSH mode) and Screen Sharing; no Hermes port is published | Hermes runs tools and shell commands as `clarissa`; the tailnet SSH path is already authenticated and needs no new listener. |
 
 ## 8. Open questions for Austin
 

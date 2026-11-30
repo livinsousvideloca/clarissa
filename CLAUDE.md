@@ -17,7 +17,7 @@ Clarissa is Austin's 24/7 AI homelab: a Mac Studio (M5 Max, 36 GB) that serves l
 |---|---|---|
 | `studio` | Mac Studio, always-on core | `ssh studio` (tailnet), `ssh studio-lan` (home), `ssh studio-unlock` (pre-boot FileVault unlock, home only) |
 
-Services on the Studio: Ollama `127.0.0.1:11434`, Open WebUI `:3000`, dashboard `:3100`, Crossfade via Tailscale Serve. See the bindings table in the runbook.
+Services on the Studio: Ollama `127.0.0.1:11434`, Open WebUI `:3000`, dashboard `:3100`, Crossfade via Tailscale Serve, Hermes Agent (loopback only; reach it with `ssh studio` + tmux, see the runbook). See the bindings table in the runbook.
 
 ## Useful checks
 
