@@ -148,6 +148,21 @@ Added 2026-11-30. Hermes runs as user `clarissa` from a source checkout in `~/.h
 
 Recommendation: define profiles and kanban work in the CLI, use Desktop on the Studio (or over Screen Sharing) to watch and to run group chats.
 
+**Gateway as a login service (2026-11-30).** One host gateway serves every profile and runs the kanban dispatcher (every 60 s). It used to belong to Desktop and kept running detached after Desktop quit. Now: `hermes gateway install --start-on-login --no-start-now`, then the Desktop-owned gateway was stopped with a plain `kill <PID>` and the launchd job `ai.hermes.gateway` took over (starts at login, restarts on crash, logs in `~/.hermes/logs/gateway.log`). Check: `hermes gateway status`. Roll back: `hermes gateway uninstall`. Desktop reopened with `open .../Hermes.app` attaches to it.
+
+**Profiles and kanban, quick reference.**
+
+```bash
+hermes profile list                                   # models + gateway state
+hermes profile describe <name> --text "<role>"        # descriptions steer kanban routing
+<profile> config set model.default <model>            # per-profile model (also model.provider, model.base_url)
+hermes kanban create "<title>" --assignee coder --body "<spec>" [--workspace dir:/Users/clarissa/<folder>] [--max-runtime 30m]
+hermes kanban ls | show <id> | tail <id> | unblock <id>
+hermes kanban swarm "<goal>" --worker "default:<title>" --worker "coder:<title>" --verifier coder --synthesizer clarissa
+```
+
+Roles (2026-11-30): `clarissa` = HBIC orchestrator, `boothby` = @mentor, `coder` = Moss, `default` = general-purpose worker for small chores. All on `qwen3.8:27b`.
+
 **Remote access, tailnet only.** Nothing new listens on the network for any of these.
 
 1. **CLI over SSH (primary).** `ssh studio`, then `tmux new -A -s hermes` (tmux 3.8 installed 2026-11-30) and run `hermes`, `coder`, `boothby`, `hermes kanban ...`. Detach with Ctrl-b d; the session keeps running. One-shots work without a shell: `ssh studio '~/.local/bin/hermes profile list'`.
@@ -199,6 +214,9 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-11-29 | OrbStack | Did not start after login although listed in Login Items | `orb config set app.start_at_login true` |
 | 2026-11-29 | Tailscale CLI | Tailscale app binary prints nothing when run by launchd | Run it with `TAILSCALE_BE_CLI=1`. |
 | 2026-11-30 | Hermes Desktop | `ollama launch hermes-desktop` prints `sandbox_extension_issue_file failed for .../Hermes Helper.app/Contents/Resources: 1 (Operation not permitted)` and looks like it failed | Not a failure: the app launched and stayed up (checked over SSH: `Hermes.app` frontmost, gateway ready, 4 profiles running). The line is Chromium's helper sandbox logging to stderr, most likely because the locally built app is ad-hoc signed and runs from `~/.hermes` rather than `/Applications` (cause not confirmed). No quarantine xattr on the bundle (only `com.apple.provenance`). Fix: none needed. Leave that Terminal open (Ctrl+C or closing it stops the app), or launch with `open .../Hermes.app`. |
+| 2026-11-30 | Hermes gateway | After `hermes gateway install`, `hermes gateway status` says "process is running ... but the service is not active"; launchd job exits 75 every 30 s | Desktop's gateway keeps running detached after Desktop quits and holds the one-per-host lock. Let running kanban cards finish, `kill <PID>` it (plain SIGTERM); launchd takes over within 30 s. A card running at that moment shows as "crashed" and is re-dispatched automatically. |
+| 2026-11-30 | Hermes kanban | Task on `coder` blocked after two runs | `--max-runtime 15m` is too short for the 27B model writing and running code; the failure limit (2) then blocks it. Use 30m+ or no cap for code tasks. |
+| 2026-11-30 | Hermes kanban | Files a worker wrote were gone after the task finished | Default workspace is `scratch`, deleted on completion. Use `--workspace dir:<abs path>` or `worktree` to keep output. |
 | 2026-11-30 | Hermes CLI | `hermes` not found in a non-interactive `ssh studio '...'` | Wrappers live in `~/.local/bin`, which only the login shell adds. Use the full path: `ssh studio '~/.local/bin/hermes ...'`. |
 
 ## 7. Decisions
