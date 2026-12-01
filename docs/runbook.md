@@ -166,6 +166,8 @@ Roles (2026-11-30): `clarissa` = HBIC orchestrator, `boothby` = @mentor, `coder`
 **Remote access, tailnet only.** Nothing new listens on the network for any of these.
 
 1. **CLI over SSH (primary).** `ssh studio`, then `tmux new -A -s hermes` (tmux 3.8 installed 2026-11-30) and run `hermes`, `coder`, `boothby`, `hermes kanban ...`. Detach with Ctrl-b d; the session keeps running. One-shots work without a shell: `ssh studio '~/.local/bin/hermes profile list'`.
+   - **MacBook:** alias in `~/.zshrc`: `hermes-studio` = `ssh -t studio "/opt/homebrew/bin/tmux new -A -s hermes"`. One word, lands in the shared session.
+   - **iPhone (2026-11-30):** Termius, host `studio`, user `clarissa`, ED25519 key `iphone-studio` generated on the phone (comment `Termius` in `authorized_keys`). Its line is prefixed `from="100.64.0.0/10,fd7a:115c:a1e0::/48"` (Tailscale's address ranges), so the key works only over the tailnet. Password removed from the Termius host. Same tmux session as the MacBook. Revoke: delete the `Termius` line from `~/.ssh/authorized_keys` on the Studio.
 2. **The Desktop window itself.** Screen Sharing to `vnc://studio` over the tailnet (already on, port 5900).
 3. **Hermes Desktop on a client (later).** Desktop has an SSH connection mode: it SSHes to the host and starts `hermes serve` on the host's loopback with a one-shot session token, so the only transport is `ssh studio`. Needs a Desktop build for the client's CPU (the 2019 MacBook is Intel; the current build is arm64 only). **(unverified)** until tried from the Air or a prebuilt x64 installer.
 4. **Not used:** `hermes serve --host 0.0.0.0`, `hermes dashboard` / `webapp` on a LAN bind, Tailscale Funnel, router forwards, or any messaging platform (Discord, Slack, WhatsApp) gateway. If a browser route is ever needed: `hermes serve` on `127.0.0.1:9119` behind `tailscale serve`, flagged first (H9). Full plan: [hermes-web-ui-plan.md](hermes-web-ui-plan.md).
@@ -217,6 +219,7 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-11-30 | Hermes gateway | After `hermes gateway install`, `hermes gateway status` says "process is running ... but the service is not active"; launchd job exits 75 every 30 s | Desktop's gateway keeps running detached after Desktop quits and holds the one-per-host lock. Let running kanban cards finish, `kill <PID>` it (plain SIGTERM); launchd takes over within 30 s. A card running at that moment shows as "crashed" and is re-dispatched automatically. |
 | 2026-11-30 | Hermes kanban | Task on `coder` blocked after two runs | `--max-runtime 15m` is too short for the 27B model writing and running code; the failure limit (2) then blocks it. Use 30m+ or no cap for code tasks. |
 | 2026-11-30 | Hermes kanban | Files a worker wrote were gone after the task finished | Default workspace is `scratch`, deleted on completion. Use `--workspace dir:<abs path>` or `worktree` to keep output. |
+| 2026-11-30 | iPhone SSH | Copying the Termius public key to the MacBook failed (clipboard empty, copy blocked) | Skip the clipboard: add the host in Termius with the password once, then Keychain → key → **Export to host**. The export page shows no confirmation; check `~/.ssh/authorized_keys` on the Studio for a line ending in `Termius`, then add the `from=` tailnet restriction and switch the host to the key. |
 | 2026-11-30 | Hermes CLI | `hermes` not found in a non-interactive `ssh studio '...'` | Wrappers live in `~/.local/bin`, which only the login shell adds. Use the full path: `ssh studio '~/.local/bin/hermes ...'`. |
 
 ## 7. Decisions
@@ -226,6 +229,7 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-11-29 | Keep FileVault on the Studio | Disk encryption over convenience; restarts are rare with the UPS. |
 | 2026-11-29 | macOS installs updates manually | Every restart needs an unlock and a login. |
 | 2026-11-30 | Hermes is reached remotely only through `ssh studio` (CLI in tmux, or Desktop's SSH mode) and Screen Sharing; no Hermes port is published | Hermes runs tools and shell commands as `clarissa`; the tailnet SSH path is already authenticated and needs no new listener. |
+| 2026-11-30 | iPhone reaches Hermes by SSH (Termius + tmux); the browser UI is parked in [hermes-web-ui-plan.md](hermes-web-ui-plan.md) | No new listener now; revisit when the phone is used daily. |
 
 ## 8. Open questions for Austin
 
