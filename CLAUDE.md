@@ -17,13 +17,13 @@ Clarissa is Austin's 24/7 AI homelab: a Mac Studio (M5 Max, 36 GB) that serves l
 |---|---|---|
 | `studio` | Mac Studio, always-on core | `ssh studio` (tailnet), `ssh studio-lan` (home), `ssh studio-unlock` (pre-boot FileVault unlock, home only) |
 
-Services on the Studio: Ollama `127.0.0.1:11434`, Open WebUI `:3000`, dashboard `:3100`, Crossfade via Tailscale Serve, Hermes Agent (loopback only; reach it with `ssh studio` + tmux, see the runbook). See the bindings table in the runbook.
+Services on the Studio: Ollama `127.0.0.1:11434` (tailnet: `https://studio.<TAILNET>.ts.net:11434` via Caddy), Open WebUI `:3000` (loopback + Serve), dashboard `:3100`, Crossfade via Tailscale Serve, Hermes Agent (loopback only; reach it with `ssh studio` + tmux, see the runbook). See the bindings table in the runbook.
 
 ## Useful checks
 
 ```bash
 ssh studio 'uptime; ollama ps; docker ps --format "{{.Names}} {{.Status}}"; curl -fsS localhost:3100/healthz'
-ssh studio 'tailscale status | head -5; ollama list; pmset -g batt; df -h /'
+ssh studio 'TAILSCALE_BE_CLI=1 /Applications/Tailscale.app/Contents/MacOS/Tailscale status | head -5; ollama list; pmset -g batt; df -h /'
 ```
 
 ## Keeping the docs current
