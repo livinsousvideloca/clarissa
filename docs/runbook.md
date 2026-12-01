@@ -166,7 +166,7 @@ Roles (2026-11-30): `clarissa` = HBIC orchestrator, `boothby` = @mentor, `coder`
 **Remote access, tailnet only.** Nothing new listens on the network for any of these.
 
 1. **CLI over SSH (primary).** `ssh studio`, then `tmux new -A -s hermes` (tmux 3.8 installed 2026-11-30) and run `hermes`, `coder`, `boothby`, `hermes kanban ...`. Detach with Ctrl-b d; the session keeps running. One-shots work without a shell: `ssh studio '~/.local/bin/hermes profile list'`.
-   - **MacBook:** alias in `~/.zshrc`: `hermes-studio` = `ssh -t studio "/opt/homebrew/bin/tmux new -A -s hermes"`. One word, lands in the shared session.
+   - **MacBook (working 2026-12-01):** alias in `~/.zshrc`: `hermes-studio` = `ssh -t studio "/opt/homebrew/bin/tmux new -A -s hermes"`. One word, lands in the shared session.
    - **iPhone (2026-11-30):** Termius, host `studio`, user `clarissa`, ED25519 key `iphone-studio` generated on the phone (comment `Termius` in `authorized_keys`). Its line is prefixed `from="100.64.0.0/10,fd7a:115c:a1e0::/48"` (Tailscale's address ranges), so the key works only over the tailnet. Password removed from the Termius host. Same tmux session as the MacBook. Revoke: delete the `Termius` line from `~/.ssh/authorized_keys` on the Studio.
 2. **The Desktop window itself.** Screen Sharing to `vnc://studio` over the tailnet (already on, port 5900).
 3. **Hermes Desktop on a client (later).** Desktop has an SSH connection mode: it SSHes to the host and starts `hermes serve` on the host's loopback with a one-shot session token, so the only transport is `ssh studio`. Needs a Desktop build for the client's CPU (the 2019 MacBook is Intel; the current build is arm64 only). **(unverified)** until tried from the Air or a prebuilt x64 installer.
@@ -224,6 +224,7 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-12-01 | Hermes pairing | `hermes pairing approve` did not see the Telegram request | Pairing is per profile. Use the profile alias: `clarissa pairing approve telegram <CODE>`. |
 | 2026-12-01 | Hermes gateway | `hermes gateway restart` hangs | It is a graceful restart: it waits until active chats (e.g. a Telegram turn) are idle. Ctrl+C on the waiting command is safe; the restart still happens when idle. Editing a profile's `.env` or `config set` is re-scanned live, so a restart is often not needed. |
 | 2026-11-30 | Hermes CLI | `hermes` not found in a non-interactive `ssh studio '...'` | Wrappers live in `~/.local/bin`, which only the login shell adds. Use the full path: `ssh studio '~/.local/bin/hermes ...'`. |
+| 2026-12-01 | MacBook | `hermes-studio`: command not found, although the runbook listed the alias | It had never been written to the MacBook's `~/.zshrc`. Fix (idempotent): `grep -q hermes-studio ~/.zshrc \|\| echo "alias hermes-studio='ssh -t studio \"/opt/homebrew/bin/tmux new -A -s hermes\"'" >> ~/.zshrc; source ~/.zshrc` |
 
 ## 7. Decisions
 
