@@ -168,7 +168,7 @@ Roles (2026-11-30): `clarissa` = HBIC orchestrator, `boothby` = @mentor, `coder`
 1. **CLI over SSH (primary).** `ssh studio`, then `tmux new -A -s hermes` (tmux 3.8 installed 2026-11-30) and run `hermes`, `coder`, `boothby`, `hermes kanban ...`. Detach with Ctrl-b d; the session keeps running. One-shots work without a shell: `ssh studio '~/.local/bin/hermes profile list'`.
 2. **The Desktop window itself.** Screen Sharing to `vnc://studio` over the tailnet (already on, port 5900).
 3. **Hermes Desktop on a client (later).** Desktop has an SSH connection mode: it SSHes to the host and starts `hermes serve` on the host's loopback with a one-shot session token, so the only transport is `ssh studio`. Needs a Desktop build for the client's CPU (the 2019 MacBook is Intel; the current build is arm64 only). **(unverified)** until tried from the Air or a prebuilt x64 installer.
-4. **Not used:** `hermes serve --host 0.0.0.0`, `hermes dashboard` / `webapp` on a LAN bind, Tailscale Funnel, router forwards, or any messaging platform (Discord, Slack, WhatsApp) gateway. If a browser route is ever needed: `hermes serve` on `127.0.0.1:9119` behind `tailscale serve`, flagged first (H9).
+4. **Not used:** `hermes serve --host 0.0.0.0`, `hermes dashboard` / `webapp` on a LAN bind, Tailscale Funnel, router forwards, or any messaging platform (Discord, Slack, WhatsApp) gateway. If a browser route is ever needed: `hermes serve` on `127.0.0.1:9119` behind `tailscale serve`, flagged first (H9). Full plan: [hermes-web-ui-plan.md](hermes-web-ui-plan.md).
 
 ### Stage 3: breadth of models
 
