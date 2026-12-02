@@ -19,6 +19,8 @@ Clarissa is Austin's 24/7 AI homelab: a Mac Studio (M5 Max, 36 GB) that serves l
 
 Services on the Studio: Ollama `127.0.0.1:11434` (tailnet: `https://studio.<TAILNET>.ts.net:11434` via Caddy), Open WebUI `:3000` (loopback + Serve), dashboard `:3100` (loopback + Serve), Crossfade via Tailscale Serve, Hermes Agent (loopback only; reach it with `ssh studio` + tmux, see the runbook). See the bindings table in the runbook.
 
+**Local models from Claude Code:** the `ollama-local` MCP server (`tools/ollama-mcp/`) gives Claude Code `local_generate` and `local_models`. Hand it bulk summarizing, classifying, extraction and first drafts (pass `file_paths` so big files stay out of context); keep planning, edits and anything that must be right on Claude. Runbook Stage 2a.
+
 ## Useful checks
 
 ```bash
