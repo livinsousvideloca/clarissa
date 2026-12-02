@@ -146,7 +146,7 @@ Two routes, in order of usefulness.
 - Tools: `local_generate` (prompt, optional `file_paths` the server reads itself so file text never enters Claude's context, optional `model`, `think`, `system`, `max_tokens`) and `local_models`.
 - Default model `qwen3:8b` with thinking off (about 2 s for a short answer). Ask for `qwen3.8:27b` (or `think: true`) on harder tasks.
 - Studio: file at `~/.local/share/clarissa/ollama-mcp/server.py`, `/usr/bin/python3` (3.9.6), registered at user scope with `OLLAMA_URL=http://127.0.0.1:11434` (loopback, no tailnet hop).
-- MacBook: runs the repo copy at `~/dev/clarissa/tools/ollama-mcp/server.py` with `OLLAMA_URL=https://studio.<TAILNET>.ts.net:11434`.
+- MacBook (2026-12-02): file at `~/.local/share/clarissa/ollama-mcp/server.py` (copied from the repo; copy again if it changes), `/usr/local/bin/python3` (3.14), `OLLAMA_URL=https://studio.<TAILNET>.ts.net:11434`. End-to-end checked: `claude -p` called `local_generate`, `qwen3:8b` answered in 0.7 s. Its answer had factual errors, which Claude caught: treat local output as a draft.
 - Check: `claude mcp list` shows `ollama-local ... Connected`. Roll back: `claude mcp remove --scope user ollama-local` (nothing else to undo; no service, no listener).
 
 Which tasks go local:

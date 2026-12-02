@@ -15,10 +15,10 @@ On studio (talks to Ollama on loopback):
 claude mcp add --scope user ollama-local -e OLLAMA_URL=http://127.0.0.1:11434 -- python3 ~/.local/share/clarissa/ollama-mcp/server.py
 ```
 
-On the MacBook (talks to studio over the tailnet):
+On the MacBook (talks to studio over the tailnet; copy `server.py` to the same path first):
 
 ```bash
-claude mcp add --scope user ollama-local -e OLLAMA_URL=https://studio.<TAILNET>.ts.net:11434 -- python3 ~/dev/clarissa/tools/ollama-mcp/server.py
+claude mcp add --scope user ollama-local -e OLLAMA_URL=https://studio.<TAILNET>.ts.net:11434 -- python3 ~/.local/share/clarissa/ollama-mcp/server.py
 ```
 
 Optional env: `OLLAMA_MODEL` (default model), `OLLAMA_TIMEOUT` (seconds, default 600), `OLLAMA_MAX_FILE_BYTES` (default 400000).
