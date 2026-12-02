@@ -141,11 +141,22 @@ Still to do: a Tailscale ACL so only your own devices reach the Studio's ports (
 
 Two routes, in order of usefulness.
 
-**2a. Local models as tools Claude Code can call (recommended first).** Claude Code stays on Claude for planning and editing, and hands bulk or private work (summarizing large logs, classifying files, embeddings, quick drafts) to the Studio through an MCP server that wraps the Ollama API. Steps:
+**2a. Local models as tools Claude Code can call (done 2026-12-02).** Claude Code stays on Claude for planning and editing, and hands bulk or private work to the Studio through `ollama-local`, a one-file stdlib Python MCP server in this repo: [tools/ollama-mcp/](../tools/ollama-mcp/README.md).
 
-1. Pick an Ollama MCP server, or write a small one in this repo (`tools/ollama-mcp/`) that exposes `generate`, `chat` and `embed` against `OLLAMA_URL`.
-2. Register it in Claude Code with `OLLAMA_URL` taken from the environment, never hard-coded.
-3. Write down in `CLAUDE.md` which tasks go local and which model to use for each.
+- Tools: `local_generate` (prompt, optional `file_paths` the server reads itself so file text never enters Claude's context, optional `model`, `think`, `system`, `max_tokens`) and `local_models`.
+- Default model `qwen3:8b` with thinking off (about 2 s for a short answer). Ask for `qwen3.8:27b` (or `think: true`) on harder tasks.
+- Studio: file at `~/.local/share/clarissa/ollama-mcp/server.py`, `/usr/bin/python3` (3.9.6), registered at user scope with `OLLAMA_URL=http://127.0.0.1:11434` (loopback, no tailnet hop). End-to-end checked 2026-12-02: `claude -p` had `qwen3:8b` summarize `server.py` via `file_paths` in 2.3 s; accurate apart from expanding MCP wrongly. The `claude` CLI on studio needs its own `/login` (separate from the desktop app).
+- MacBook (2026-12-02): file at `~/.local/share/clarissa/ollama-mcp/server.py` (copied from the repo; copy again if it changes), `/usr/local/bin/python3` (3.14), `OLLAMA_URL=https://studio.<TAILNET>.ts.net:11434`. End-to-end checked: `claude -p` called `local_generate`, `qwen3:8b` answered in 0.7 s. Its answer had factual errors, which Claude caught: treat local output as a draft.
+- Check: `claude mcp list` shows `ollama-local ... Connected`. Roll back: `claude mcp remove --scope user ollama-local` (nothing else to undo; no service, no listener).
+
+Which tasks go local:
+
+| Send to `ollama-local` | Keep on Claude |
+|---|---|
+| Summarizing big logs, transcripts, datasheets (pass `file_paths`) | Planning, multi-file edits, debugging |
+| Classifying or tagging many items, extracting fields | Anything security-sensitive or that runs commands |
+| First drafts, boilerplate, commit-message or naming ideas | Final answers that must be right |
+| Private text you'd rather not send to the cloud | Work needing tools or web access |
 
 **2b. Point Claude Code itself at a local model (experiment).** Recent Ollama releases speak the Anthropic Messages API, so Claude Code can run against a local model in a separate shell:
 
@@ -258,6 +269,7 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-12-01 | Safari / iPhone | `http://studio.<TAILNET>.ts.net:...` turns into `https://` and fails; bare `studio` gives "server can't be found" | `ts.net` is HSTS-preloaded: publish with `--https=<port>` and use the full name. "Server can't be found" is the phone's DNS: check the Tailscale app is Connected. |
 | 2026-12-01 | Open WebUI | Sign-in works on one device only after the recreate | Not the recreate: the account and data were intact, logs showed `signin` → 400 (wrong password). A device had a different saved password. Reset it from Admin Panel → Users on the device that is still signed in. |
 | 2026-12-01 | Termius | Pasted commands get `^[[200~` junk or an unclosed quote | Bracketed paste. Keep pasted commands to one short line, or run multi-step work from the MacBook. |
+| 2026-12-02 | Claude Code (Remote Control) | `claude mcp add` refused by the Remote Control session's auto-mode permission check | Changing Claude Code's own config needs Austin's typed go-ahead in the thread (a card tap is not enough). Then it runs. |
 
 ## 7. Decisions
 
@@ -268,13 +280,13 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-11-30 | Hermes is reached remotely only through `ssh studio` (CLI in tmux, or Desktop's SSH mode) and Screen Sharing; no Hermes port is published | Hermes runs tools and shell commands as `clarissa`; the tailnet SSH path is already authenticated and needs no new listener. |
 | 2026-11-30 | iPhone reaches Hermes by SSH (Termius + tmux); the browser UI is parked in [hermes-web-ui-plan.md](hermes-web-ui-plan.md) | No new listener now; revisit when the phone is used daily. |
 | 2026-12-01 | Ollama reaches the tailnet through `tailscale serve --https` + a loopback Caddy Host-rewrite, not `OLLAMA_HOST=0.0.0.0` | Keeps Ollama off the home LAN; Caddy is the smallest piece that gets past Ollama's Host check. |
+| 2026-12-02 | Claude Code reaches local models through a small in-repo MCP server (`tools/ollama-mcp`), not a third-party package | Stdlib only, nothing to install or update, readable in one sitting; only talks to `OLLAMA_URL`. |
 | 2026-12-01 | Phone chat with Hermes via a Telegram bot on the `clarissa` profile, polling mode, allowlisted to Austin | Easiest supported chat app; polling needs no inbound port. |
 
 ## 8. Open questions for Austin
 
 1. Is the file named "SSH key" in `~/dev/home_ai_lab/` a private key? If so, should it move to `~/.ssh` or the password manager (H5)?
 2. Is it fine for Open WebUI and the dashboard to stay visible on the home LAN for now, or should H2/H3 happen next?
-3. For Claude Code, which matters more first: offloading work to local models as tools (2a) or running Claude Code against a local model (2b)?
-4. Should the Day 1 runbook and dashboard code move into this repo, or stay in `~/dev/home_ai_lab` with this runbook linking to them?
-5. Which Raspberry Pi, Arduino and other boards do you have now, so the nodes table can list them?
-6. Is a wired Ethernet run to the Studio planned? It would make the pre-boot unlock path more predictable than Wi-Fi.
+3. Should the Day 1 runbook and dashboard code move into this repo, or stay in `~/dev/home_ai_lab` with this runbook linking to them?
+4. Which Raspberry Pi, Arduino and other boards do you have now, so the nodes table can list them?
+5. Is a wired Ethernet run to the Studio planned? It would make the pre-boot unlock path more predictable than Wi-Fi.
