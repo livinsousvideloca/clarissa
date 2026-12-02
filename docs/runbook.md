@@ -24,9 +24,10 @@ Nothing is exposed to the internet. No router port forwards, no Tailscale Funnel
 | Service | Port | Current binding | Target | Notes |
 |---|---|---|---|---|
 | SSH (Remote Login) | 22 | all interfaces, key + password | keep | Password login stays on: FileVault unlock over SSH needs it. |
-| Ollama API | 11434 | loopback (app default) | loopback + `tailscale serve` (Stage 1) | Do not turn on "Expose Ollama to the network" unless Stage 1's serve route fails. |
-| Open WebUI | 3000 | all interfaces (`-p 3000:8080`) | tailnet only | LAN-visible today. See hardening item H2. |
-| Clarissa dashboard | 3100 | all interfaces (`DASH_BIND=0.0.0.0`) | tailnet only | Read-only page. See H3. |
+| Ollama API | 11434 | loopback (app default); tailnet via `tailscale serve --https=11434` → Caddy `127.0.0.1:11435` → Ollama (2026-12-01) | keep | Never turn on "Expose Ollama to the network". Caddy exists only to rewrite the `Host` header (see Stage 1). |
+| Caddy (Host rewrite for Ollama) | 11435 | loopback, `brew services` LaunchAgent | keep | Config `/opt/homebrew/etc/Caddyfile`. Only forwards requests addressed to `studio` or the tailnet name. |
+| Open WebUI | 3000 | loopback (`-p 127.0.0.1:3000:8080`), `tailscale serve --https=3000` (2026-12-01) | keep | H2 done. Same `open-webui` volume; old container kept as `open-webui-old` until sign-in is confirmed on every device. |
+| Clarissa dashboard | 3100 | loopback (`DASH_BIND=127.0.0.1` in the launchd plist), `tailscale serve --https=3100` (2026-12-01) | keep | H3 done. Read-only page at `https://studio.<TAILNET>.ts.net:3100`. |
 | Crossfade media server | 8765 | loopback, published with `tailscale serve` | keep | Already follows the target pattern. |
 | Screen Sharing | 5900 | all interfaces | keep (LAN + tailnet) | |
 | Hermes gateway (`hermes gateway run`) | random high port + `~/.hermes/gateway.sock` | loopback | keep | Started by Hermes Desktop. Nothing to publish. |
@@ -74,7 +75,7 @@ Tailscale cannot help with step 1, because it does not run until someone logs in
 ### Health check (any time)
 
 ```bash
-ssh studio 'tailscale status | head -5; ollama list; pmset -g batt; df -h /'
+ssh studio 'TAILSCALE_BE_CLI=1 /Applications/Tailscale.app/Contents/MacOS/Tailscale status | head -5; ollama list; pmset -g batt; df -h /'
 ```
 
 ## 4. Local models with Claude Code: staged plan
@@ -87,27 +88,54 @@ Assumptions: Ollama (app, 0.40.19 on Day 1) stays the primary runtime on the Stu
 - Open WebUI in OrbStack on :3000, reaching Ollama at `host.docker.internal:11434`.
 - Dashboard on :3100.
 
-### Stage 1: reach Ollama over the tailnet without exposing it to the LAN
+### Stage 1: reach Ollama over the tailnet without exposing it to the LAN (done 2026-12-01)
 
-Keep Ollama on loopback and publish it with Tailscale Serve, the same way Crossfade is published.
+Ollama stays on loopback. Clients on the tailnet use **`https://studio.<TAILNET>.ts.net:11434`** (Ollama API; e.g. Enchanted on the iPhone, `OLLAMA_HOST` on the MacBook). Checked from iPhone Safari and the MacBook.
 
-```bash
-# On the Studio. Publishes http://studio.<TAILNET>.ts.net:11434 to tailnet members only.
-tailscale serve --bg --http=11434 http://127.0.0.1:11434
-tailscale serve status
+```
+tailnet :11434 (HTTPS, Tailscale cert) --tailscale serve--> 127.0.0.1:11435 Caddy (Host: localhost) --> 127.0.0.1:11434 Ollama
 ```
 
-Verify from the MacBook:
+Why the extra hop: Ollama on loopback answers **403 with an empty body** to any `Host` that isn't localhost or its own hostname, so serving it directly fails (both the tailnet name and plain `studio` were refused). Why HTTPS: browsers force `*.ts.net` to HTTPS, so a plain `--http` route won't load in Safari.
+
+Setup on the Studio (as `clarissa`; `ts` is the alias below):
 
 ```bash
-curl -fsS http://studio.<TAILNET>.ts.net:11434/api/tags | head -c 300
+brew install caddy
+cat > /opt/homebrew/etc/Caddyfile <<'EOF'
+{
+  admin off
+  auto_https off
+}
+http://:11435 {
+  bind 127.0.0.1
+  @tailnet host studio studio.<TAILNET>.ts.net
+  handle @tailnet {
+    reverse_proxy 127.0.0.1:11434 {
+      header_up Host localhost
+      flush_interval -1
+    }
+  }
+  respond 403
+}
+EOF
+brew services start caddy
+ts serve --bg --https=11434 http://127.0.0.1:11435
 ```
 
-Roll back with `tailscale serve --http=11434 off`.
+The host matcher keeps Ollama's DNS-rebinding protection: anything not addressed to `studio` or the tailnet name gets a 403 from Caddy.
 
-**(unverified)** Ollama checks the `Host` header when it listens on loopback and may answer 403 to a proxied tailnet name. If it does, the fallback is to set `OLLAMA_HOST=0.0.0.0:11434` (launchctl `setenv` for the app), which also makes it LAN-visible; record whichever works in the gotchas log. Changing `OLLAMA_HOST` needs an Ollama restart: flag it before doing it.
+Verify: `curl -s https://studio.<TAILNET>.ts.net:11434/api/tags | head -c 200` from any tailnet device.
 
-Then add a Tailscale ACL so only your own devices reach `studio:11434` (hardening item H4).
+Roll back: `ts serve --https=11434 off; brew services stop caddy` (and `brew uninstall caddy` if dropping it).
+
+`ts` alias on the Studio (the `tailscale` command is not on PATH; define it on its own line before using it):
+
+```bash
+echo "alias ts='TAILSCALE_BE_CLI=1 /Applications/Tailscale.app/Contents/MacOS/Tailscale'" >> ~/.zshrc
+```
+
+Still to do: a Tailscale ACL so only your own devices reach the Studio's ports (H4).
 
 ### Stage 2: let Claude Code use local models
 
@@ -123,7 +151,7 @@ Two routes, in order of usefulness.
 
 ```bash
 # A throwaway shell only. Do not put these in your normal shell profile.
-export ANTHROPIC_BASE_URL=http://studio.<TAILNET>.ts.net:11434
+export ANTHROPIC_BASE_URL=https://studio.<TAILNET>.ts.net:11434
 export ANTHROPIC_AUTH_TOKEN=<ANY_NON_EMPTY_VALUE>
 claude --model <LOCAL_MODEL>
 ```
@@ -194,8 +222,8 @@ Roles (2026-11-30): `clarissa` = HBIC orchestrator, `boothby` = @mentor, `coder`
 | # | Item | Why | Status |
 |---|---|---|---|
 | H1 | Disable key expiry for `studio` in the Tailscale admin console | Otherwise its node key expires and the server drops off the tailnet | Done: checked 2026-11-30, the Studio's own key has no expiry |
-| H2 | Bind Open WebUI to the tailnet only (`tailscale serve` to `127.0.0.1:3000`, publish the container on `127.0.0.1:3000:8080`) | It is reachable from the home LAN today | Open; needs a container recreate, flag first |
-| H3 | Run the dashboard with `DASH_BIND=127.0.0.1` behind `tailscale serve` | Same reason as H2 | Open |
+| H2 | Bind Open WebUI to the tailnet only (`tailscale serve` to `127.0.0.1:3000`, publish the container on `127.0.0.1:3000:8080`) | It was reachable from the home LAN | Done 2026-12-01. Recreated with `docker run -d --name open-webui --restart always -p 127.0.0.1:3000:8080 -v open-webui:/app/backend/data ghcr.io/open-webui/open-webui:main`, then `ts serve --bg --https=3000 http://127.0.0.1:3000`. Roll back: `docker rm -f open-webui; docker rename open-webui-old open-webui; docker start open-webui; ts serve --https=3000 off`. Remove `open-webui-old` once sign-in works everywhere |
+| H3 | Run the dashboard with `DASH_BIND=127.0.0.1` behind `tailscale serve` | It was reachable from the home LAN | Done 2026-12-01. Backed up the plist to `~/studio-dashboard.plist.bak`, `PlistBuddy -c "Add :EnvironmentVariables:DASH_BIND string 127.0.0.1"`, `launchctl bootout` + `bootstrap`, then `ts serve --bg --https=3100 http://127.0.0.1:3100`. Verified: listener `127.0.0.1:3100`, LAN (`studio.local:3100`) closed, tailnet HTTPS 200. Roll back: restore the backup, bootout/bootstrap, `ts serve --https=3100 off` |
 | H4 | Tailscale ACL: only your user's devices reach the Studio's ports | Defense in depth if a device is ever shared into the tailnet | Open |
 | H5 | Move the file named "SSH key" out of `~/dev/home_ai_lab/` (not read by Claude) | If it holds a private key, it belongs in `~/.ssh` or the password manager, not a project folder | Open, needs Austin |
 | H6 | Put `~/dev/home_ai_lab` under version control (private) | It holds the Day 1 runbook and the dashboard code | Already done: tracked in the private `robotics-tools` repo (checked 2026-11-30). Only `room_layout/` and the "SSH key" file (H5) are untracked |
@@ -225,6 +253,11 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-12-01 | Hermes gateway | `hermes gateway restart` hangs | It is a graceful restart: it waits until active chats (e.g. a Telegram turn) are idle. Ctrl+C on the waiting command is safe; the restart still happens when idle. Editing a profile's `.env` or `config set` is re-scanned live, so a restart is often not needed. |
 | 2026-11-30 | Hermes CLI | `hermes` not found in a non-interactive `ssh studio '...'` | Wrappers live in `~/.local/bin`, which only the login shell adds. Use the full path: `ssh studio '~/.local/bin/hermes ...'`. |
 | 2026-12-01 | MacBook | `hermes-studio`: command not found, although the runbook listed the alias | It had never been written to the MacBook's `~/.zshrc`. Fix (idempotent): `grep -q hermes-studio ~/.zshrc \|\| echo "alias hermes-studio='ssh -t studio \"/opt/homebrew/bin/tmux new -A -s hermes\"'" >> ~/.zshrc; source ~/.zshrc` |
+| 2026-12-01 | Tailscale CLI | `tailscale: command not found` on the Studio | The Mac app's CLI isn't on PATH. Use the `ts` alias (Stage 1). Defining an alias and using it on the same line fails in zsh: run them on separate lines. |
+| 2026-12-01 | Ollama | Tailscale Serve route to `127.0.0.1:11434` returns an empty reply (403) | Ollama rejects non-localhost `Host` headers while bound to loopback. Fix: Caddy on `127.0.0.1:11435` rewriting `Host` to `localhost` (Stage 1), not `OLLAMA_HOST=0.0.0.0`. |
+| 2026-12-01 | Safari / iPhone | `http://studio.<TAILNET>.ts.net:...` turns into `https://` and fails; bare `studio` gives "server can't be found" | `ts.net` is HSTS-preloaded: publish with `--https=<port>` and use the full name. "Server can't be found" is the phone's DNS: check the Tailscale app is Connected. |
+| 2026-12-01 | Open WebUI | Sign-in works on one device only after the recreate | Not the recreate: the account and data were intact, logs showed `signin` → 400 (wrong password). A device had a different saved password. Reset it from Admin Panel → Users on the device that is still signed in. |
+| 2026-12-01 | Termius | Pasted commands get `^[[200~` junk or an unclosed quote | Bracketed paste. Keep pasted commands to one short line, or run multi-step work from the MacBook. |
 
 ## 7. Decisions
 
@@ -234,6 +267,7 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-11-29 | macOS installs updates manually | Every restart needs an unlock and a login. |
 | 2026-11-30 | Hermes is reached remotely only through `ssh studio` (CLI in tmux, or Desktop's SSH mode) and Screen Sharing; no Hermes port is published | Hermes runs tools and shell commands as `clarissa`; the tailnet SSH path is already authenticated and needs no new listener. |
 | 2026-11-30 | iPhone reaches Hermes by SSH (Termius + tmux); the browser UI is parked in [hermes-web-ui-plan.md](hermes-web-ui-plan.md) | No new listener now; revisit when the phone is used daily. |
+| 2026-12-01 | Ollama reaches the tailnet through `tailscale serve --https` + a loopback Caddy Host-rewrite, not `OLLAMA_HOST=0.0.0.0` | Keeps Ollama off the home LAN; Caddy is the smallest piece that gets past Ollama's Host check. |
 | 2026-12-01 | Phone chat with Hermes via a Telegram bot on the `clarissa` profile, polling mode, allowlisted to Austin | Easiest supported chat app; polling needs no inbound port. |
 
 ## 8. Open questions for Austin
