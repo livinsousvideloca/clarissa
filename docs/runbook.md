@@ -75,6 +75,10 @@ FileVault is off and the Studio auto-logs in as `clarissa` (decided 2026-12-02, 
 | Hermes gateway (kanban + Telegram) | `ai.hermes.gateway` LaunchAgent |
 | Claude app (Remote Control sessions) | Login Items → Claude |
 
+Login Items (2026-12-02): Tailscale, Claude, OrbStack. Tailscale and Claude were added with `osascript -e 'tell application "System Events" to make login item at end with properties {path:"/Applications/<APP>.app", hidden:true}'` (no sudo).
+
+**Reboot test passed 2026-12-02 00:09 (MT):** a plain restart came back with no manual steps. Within about 1 minute: auto-login as `clarissa`, Ollama, Caddy, dashboard, Crossfade, Hermes gateway (Telegram connected), `open-webui` healthy (`open-webui-old` stayed stopped), Tailscale up, and all four Serve routes answered over the tailnet. No listeners outside loopback.
+
 The console locks 5 minutes after the display sleeps (`sysadminctl -screenLock` 300 s).
 
 Verify from the MacBook a few minutes after power returns:
@@ -291,7 +295,7 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-12-01 | Open WebUI | Sign-in works on one device only after the recreate | Not the recreate: the account and data were intact, logs showed `signin` → 400 (wrong password). A device had a different saved password. Reset it from Admin Panel → Users on the device that is still signed in. |
 | 2026-12-01 | Termius | Pasted commands get `^[[200~` junk or an unclosed quote | Bracketed paste. Keep pasted commands to one short line, or run multi-step work from the MacBook. |
 | 2026-12-02 | Docker | Stopped container `open-webui-old` would start again after a reboot and compete with `open-webui` for :3000 | `restart=always` restarts even hand-stopped containers when the daemon starts. `docker update --restart=no open-webui-old` (or remove it once sign-in works everywhere). |
-| 2026-12-02 | Login items | After a login, the Claude app and the Tailscale app did not start | Both login items were off (`TailscaleStartOnLogin 0`, Claude disabled in Login Items). Turn on Login Items → Claude and Tailscale → Settings → Launch at login. |
+| 2026-12-02 | Login items | After a login, the Claude app and the Tailscale app did not start | Both login items were off (`TailscaleStartOnLogin 0`, Claude disabled in Login Items). Added both as Login Items via System Events (see Section 3); Tailscale → Settings → Launch at login does the same. |
 | 2026-12-02 | Claude Code (Remote Control) | `claude mcp add` refused by the Remote Control session's auto-mode permission check | Changing Claude Code's own config needs Austin's typed go-ahead in the thread (a card tap is not enough). Then it runs. |
 
 ## 7. Decisions
