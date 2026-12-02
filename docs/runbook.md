@@ -13,7 +13,7 @@ Anything marked **TBD** is a placeholder to fill in. Anything marked **(unverifi
 ### Network
 
 - **Tailscale** connects every node. MagicDNS names are used everywhere, never raw tailnet IPs, so nothing in this repo needs an address.
-- The Studio's tailnet name is `studio`. The MacBook's `~/.ssh/config` has three entries: `studio` (tailnet, works anywhere), `studio-lan` (`studio.local`, home only) and `studio-unlock` (pre-boot FileVault unlock over IPv6, home only).
+- The Studio's tailnet name is `studio`. The MacBook's `~/.ssh/config` has three entries: `studio` (tailnet, works anywhere), `studio-lan` (`studio.local`, home only) and `studio-unlock` (pre-boot FileVault unlock over IPv6, home only; unused while FileVault is off).
 - The Studio is on Wi-Fi today with a fixed private MAC and a DHCP reservation. Ethernet (en0) is not connected yet.
 - Day 1 network config and Tailscale setup are complete. Do not re-run onboarding unless diagnosing a specific fault.
 
@@ -23,7 +23,7 @@ Nothing is exposed to the internet. No router port forwards, no Tailscale Funnel
 
 | Service | Port | Current binding | Target | Notes |
 |---|---|---|---|---|
-| SSH (Remote Login) | 22 | all interfaces, key + password | keep | Password login stays on: FileVault unlock over SSH needs it. |
+| SSH (Remote Login) | 22 | all interfaces, key + password | keep | Password login was kept for the FileVault SSH unlock; FileVault is off since 2026-12-02, so it can now be turned off (see H11). |
 | Ollama API | 11434 | loopback (app default); tailnet via `tailscale serve --https=11434` → Caddy `127.0.0.1:11435` → Ollama (2026-12-01) | keep | Never turn on "Expose Ollama to the network". Caddy exists only to rewrite the `Host` header (see Stage 1). |
 | Caddy (Host rewrite for Ollama) | 11435 | loopback, `brew services` LaunchAgent | keep | Config `/opt/homebrew/etc/Caddyfile`. Only forwards requests addressed to `studio` or the tailnet name. |
 | Open WebUI | 3000 | loopback (`-p 127.0.0.1:3000:8080`), `tailscale serve --https=3000` (2026-12-01) | keep | H2 done. Same `open-webui` volume; old container kept as `open-webui-old` until sign-in is confirmed on every device. |
@@ -60,17 +60,36 @@ Fill in the TBD cells as nodes arrive. Keep addresses out: names only.
 
 ## 3. Routines
 
-### After any restart (FileVault is on, decided 2026-11-29)
+### After any restart (reboot-proof since 2026-12-02)
 
-1. From the MacBook, on the home network: `ssh studio-unlock`, then the account password. Expect "System successfully unlocked".
-2. Log in once at the Studio (keyboard, or Screen Sharing if it works at the login window, untested). Ollama, Tailscale, OrbStack and the dashboard start only after a login.
-3. Verify from the MacBook:
+FileVault is off and the Studio auto-logs in as `clarissa` (decided 2026-12-02, see Decisions). After a reboot or a power cut (`pmset autorestart 1`) it boots, logs in, and starts everything with no one at the keyboard:
+
+| What | Started by |
+|---|---|
+| Tailscale (VPN + Serve routes for :11434, :3000, :3100, :443) | Tailscale app, "Launch at login"; Serve config is stored state |
+| Ollama | Ollama app's own LaunchAgent (`com.ollama.ollama`) |
+| Caddy (127.0.0.1:11435) | `sh.brew.caddy` LaunchAgent (RunAtLoad, KeepAlive) |
+| OrbStack → `open-webui` container | OrbStack `app.start_at_login true`; container `--restart always` |
+| Dashboard (:3100) | `local.studio-dashboard` LaunchAgent |
+| Crossfade (:8765) | `com.crossfade.server` LaunchAgent |
+| Hermes gateway (kanban + Telegram) | `ai.hermes.gateway` LaunchAgent |
+| Claude app (Remote Control sessions) | Login Items → Claude |
+
+The console locks 5 minutes after the display sleeps (`sysadminctl -screenLock` 300 s).
+
+Verify from the MacBook a few minutes after power returns:
 
 ```bash
 ssh studio 'uptime; ollama ps; docker ps --format "{{.Names}} {{.Status}}"; curl -fsS localhost:3100/healthz'
 ```
 
-Tailscale cannot help with step 1, because it does not run until someone logs in. A restart while away from home means the Studio stays down until you are back.
+Check the settings that make it work:
+
+```bash
+ssh studio 'fdesetup status; defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser; pmset -g | grep autorestart'
+```
+
+Roll back (re-encrypt): System Settings → Privacy & Security → FileVault → Turn On. That disables auto-login, and restarts go back to the old routine: `ssh studio-unlock` from home, then a login at the Studio.
 
 ### Health check (any time)
 
@@ -242,6 +261,8 @@ Roles (2026-11-30): `clarissa` = HBIC orchestrator, `boothby` = @mentor, `coder`
 | H8 | Re-authenticate or disable key expiry for the MacBook and the iPhone | Their node keys expire 2027-05-29; after that they can't reach the Studio until they sign in again | Open |
 | H9 | If Hermes ever needs a browser route: `hermes serve` on `127.0.0.1:9119` + `tailscale serve`, with Hermes auth on | Keeps the agent backend (which runs tools and shell commands) off the LAN and off the internet | Not needed yet |
 | H10 | Hermes' own security audit warns "SSH password authentication is ENABLED" on every gateway start | Expected: password login is kept for the FileVault SSH unlock (see bindings table). H4's ACL is the mitigation | Accepted, revisit with H4 |
+| H11 | Turn off SSH password login on the Studio (keys only) | FileVault is off since 2026-12-02, so the pre-boot unlock no longer needs a password. Clears H10's warning. Check the MacBook and Termius keys work first | Open |
+| H12 | Shorten "Turn display off when inactive" on the Studio (now 120 min) | With auto-login, the console is unlocked after a reboot until the display sleeps + 5 min | Open, optional |
 
 ## 6. Known gotchas
 
@@ -269,18 +290,21 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-12-01 | Safari / iPhone | `http://studio.<TAILNET>.ts.net:...` turns into `https://` and fails; bare `studio` gives "server can't be found" | `ts.net` is HSTS-preloaded: publish with `--https=<port>` and use the full name. "Server can't be found" is the phone's DNS: check the Tailscale app is Connected. |
 | 2026-12-01 | Open WebUI | Sign-in works on one device only after the recreate | Not the recreate: the account and data were intact, logs showed `signin` → 400 (wrong password). A device had a different saved password. Reset it from Admin Panel → Users on the device that is still signed in. |
 | 2026-12-01 | Termius | Pasted commands get `^[[200~` junk or an unclosed quote | Bracketed paste. Keep pasted commands to one short line, or run multi-step work from the MacBook. |
+| 2026-12-02 | Docker | Stopped container `open-webui-old` would start again after a reboot and compete with `open-webui` for :3000 | `restart=always` restarts even hand-stopped containers when the daemon starts. `docker update --restart=no open-webui-old` (or remove it once sign-in works everywhere). |
+| 2026-12-02 | Login items | After a login, the Claude app and the Tailscale app did not start | Both login items were off (`TailscaleStartOnLogin 0`, Claude disabled in Login Items). Turn on Login Items → Claude and Tailscale → Settings → Launch at login. |
 | 2026-12-02 | Claude Code (Remote Control) | `claude mcp add` refused by the Remote Control session's auto-mode permission check | Changing Claude Code's own config needs Austin's typed go-ahead in the thread (a card tap is not enough). Then it runs. |
 
 ## 7. Decisions
 
 | Date | Decision | Why |
 |---|---|---|
-| 2026-11-29 | Keep FileVault on the Studio | Disk encryption over convenience; restarts are rare with the UPS. |
-| 2026-11-29 | macOS installs updates manually | Every restart needs an unlock and a login. |
+| 2026-11-29 | Keep FileVault on the Studio | Disk encryption over convenience; restarts are rare with the UPS. Superseded 2026-12-02. |
+| 2026-11-29 | macOS installs updates manually | Every restart needed an unlock and a login (no longer true since 2026-12-02; revisit). |
 | 2026-11-30 | Hermes is reached remotely only through `ssh studio` (CLI in tmux, or Desktop's SSH mode) and Screen Sharing; no Hermes port is published | Hermes runs tools and shell commands as `clarissa`; the tailnet SSH path is already authenticated and needs no new listener. |
 | 2026-11-30 | iPhone reaches Hermes by SSH (Termius + tmux); the browser UI is parked in [hermes-web-ui-plan.md](hermes-web-ui-plan.md) | No new listener now; revisit when the phone is used daily. |
 | 2026-12-01 | Ollama reaches the tailnet through `tailscale serve --https` + a loopback Caddy Host-rewrite, not `OLLAMA_HOST=0.0.0.0` | Keeps Ollama off the home LAN; Caddy is the smallest piece that gets past Ollama's Host check. |
 | 2026-12-02 | Claude Code reaches local models through a small in-repo MCP server (`tools/ollama-mcp`), not a third-party package | Stdlib only, nothing to install or update, readable in one sitting; only talks to `OLLAMA_URL`. |
+| 2026-12-02 | Turn FileVault off and auto-login as `clarissa` | macOS blocks auto-login with FileVault on, and nothing (Tailscale included) runs before the pre-boot unlock, which only works from the home LAN. This is the only way the Studio comes back unattended after a power cut. Trade-off: the disk is readable if the Mac is stolen. |
 | 2026-12-01 | Phone chat with Hermes via a Telegram bot on the `clarissa` profile, polling mode, allowlisted to Austin | Easiest supported chat app; polling needs no inbound port. |
 
 ## 8. Open questions for Austin
@@ -289,4 +313,4 @@ Add a row each time something surprises us. Newest at the bottom.
 2. Is it fine for Open WebUI and the dashboard to stay visible on the home LAN for now, or should H2/H3 happen next?
 3. Should the Day 1 runbook and dashboard code move into this repo, or stay in `~/dev/home_ai_lab` with this runbook linking to them?
 4. Which Raspberry Pi, Arduino and other boards do you have now, so the nodes table can list them?
-5. Is a wired Ethernet run to the Studio planned? It would make the pre-boot unlock path more predictable than Wi-Fi.
+5. Is a wired Ethernet run to the Studio planned? It would make the network more predictable after a reboot than Wi-Fi.
