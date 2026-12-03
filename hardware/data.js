@@ -1,0 +1,96 @@
+// Single source of truth for the Clarissa physical build.
+// build.js renders the page and docs/hardware-plan.md from this file.
+// Prices: snapshots found 2026-12-02. "Listed" = seen on a retailer page; "Estimate" = typical price, not checked.
+
+const CHECKED = '2026-12-02';
+
+// Rack units, bottom to top. u0 = start (U from the bottom), h = height in U.
+// src: buy | print | later. key selects the drawing.
+const UNITS = [
+  { key: 'pass', u0: 0, h: 0.5, name: 'Pass-through panel', src: 'print', note: 'Power cords from the UPS enter here' },
+  { key: 'nas', u0: 0.5, h: 2, name: '2U mini NAS', src: 'later', note: 'N100-class board + 4 × 2.5" SSD in a printed cage' },
+  { key: 'studio', u0: 2.5, h: 2.5, name: 'Mac Studio on 0.5U heavy-duty shelf', src: 'buy', note: 'Bought shelf: 25 kg rating; intake underneath, exhaust out the back' },
+  { key: 'edge', u0: 5, h: 1, name: 'Wi-Fi bridge + Jetson shelf', src: 'print', note: 'Opal bridge now; Jetson Orin Nano Super joins in May' },
+  { key: 'doodle', u0: 6, h: 1, name: 'Spare 1U, doodle blank', src: 'print', note: 'Free slot for the next node' },
+  { key: 'switch', u0: 7, h: 1, name: '2.5G switch on a printed mount', src: 'buy', note: '8 × 2.5G + 1 × 10G SFP+' },
+  { key: 'patch', u0: 8, h: 1, name: 'Keystone patch panel', src: 'print', note: 'Device runs land at the back; 0.15 m rainbow patches to the switch at the front' },
+  { key: 'window', u0: 9, h: 2, name: 'AI HOMELAB window panel', src: 'print', note: 'Solid blank; swap for a vented one if temps climb' },
+  { key: 'name', u0: 11, h: 1, name: 'CLARISSA nameplate', src: 'print', note: 'Two-colour print, or plain print + kit vinyl' },
+];
+
+// Switch ports. colour keys map to the rainbow.
+// Jack n on the patch panel goes to switch port Pn with a 0.15 m patch in the same colour.
+const PORTS = [
+  { port: 'P1', to: 'Mac Studio (10GbE port, links at 2.5G)', colour: 'green', rear: '0.5 m slim, rear' },
+  { port: 'P2', to: 'NAS (later)', colour: 'yellow', rear: '0.5 m slim, rear' },
+  { port: 'P3', to: 'Jetson Orin Nano Super (later)', colour: 'orange', rear: '0.5 m slim, rear' },
+  { port: 'P4', to: 'Opal Wi-Fi bridge, uplink to the house', colour: 'red', rear: '0.5 m slim, rear' },
+  { port: 'P5', to: 'Intel MacBook Pro, headless (dock slot 1)', colour: 'purple', rear: '2 m flat + USB-C adapter' },
+  { port: 'P6', to: 'Dell 16 Plus (dock slot 2)', colour: 'purple', rear: '2 m flat + USB-C adapter' },
+  { port: 'P7', to: 'MacBook Air dock (from March)', colour: 'purple', rear: '2 m flat to the dock' },
+  { port: 'P8', to: 'Bench jack (ArmPi, visitors)', colour: 'blue', rear: 'existing cable' },
+  { port: 'SFP+', to: 'Future 10G link (Studio or NAS)', colour: 'blue', rear: 'needs a module' },
+];
+
+// UPS outlets (CP1350PFCLCD: 6 battery + 6 surge-only). w = rough peak watts.
+const POWER = [
+  { dev: 'Mac Studio', outlet: 'Battery', w: 200, note: '7 W idle, ~100 W running qwen3:8b' },
+  { dev: 'Switch', outlet: 'Battery', w: 12, note: '12 V brick' },
+  { dev: 'Opal bridge', outlet: 'Battery', w: 6, note: 'USB-C 5 V' },
+  { dev: 'NAS (later)', outlet: 'Battery', w: 30, note: 'picoPSU brick' },
+  { dev: 'Jetson (later)', outlet: 'Battery', w: 25, note: '19 V brick, Super mode' },
+  { dev: 'Spare', outlet: 'Battery', w: 0, note: 'keep one free' },
+  { dev: 'Monitor PA278QV', outlet: 'Surge', w: 30, note: '' },
+  { dev: 'Laptop chargers ×3', outlet: 'Surge', w: 0, note: 'not counted: they run on battery' },
+];
+
+// Bill of materials. phase: now | later. src: buy | print. lo/hi in USD.
+const BOM = [
+  { phase: 'now', src: 'buy', item: 'DeskPi RackMate T2, 12U 10" frame', qty: 1, lo: 149, hi: 159, status: 'Listed', note: '$149 at 52Pi; $199.99 on Newegg', url: 'https://52pi.com/products/deskpi-rackmate-10-inch-12u-server-cabinet-t2-rackmount-for-network-servers-audio-and-video-equipment' },
+  { phase: 'now', src: 'buy', item: '52Pi 0.5U heavy-duty rack shelf (Studio)', qty: 1, lo: 28, hi: 28, status: 'Listed', note: 'Rated 25 kg; Newegg brand store', url: 'https://www.newegg.com/52pi-0-5u-high-duty-rack-shelf/p/2BA-01UE-00022' },
+  { phase: 'now', src: 'buy', item: 'Unmanaged switch, 8 × 2.5G + 1 × 10G SFP+', qty: 1, lo: 83, hi: 91, status: 'Listed', note: 'YuLinca / Binardat class; body must be ≤ 210 mm wide', url: 'https://www.newegg.com/yulinca-8x2-5g-1x10g-sfp-unmanaged/p/0XP-06PV-001X4' },
+  { phase: 'now', src: 'buy', item: 'GL.iNet Opal (GL-SFT1200) as Wi-Fi bridge', qty: 1, lo: 40, hi: 40, status: 'Listed', note: 'Repeater mode; LAN port feeds the switch', url: 'https://store-us.gl-inet.com/collections/us-local-free-shipping/products/united-states-opal-gl-sft1200-gigabit-wireless-router-dual-band-openwrt-ipv6-tor' },
+  { phase: 'now', src: 'buy', item: 'Slim Cat6 patch cables, 0.15 m, rainbow colours', qty: 8, lo: 14, hi: 20, status: 'Estimate', note: 'Front patches: green, yellow, orange, red, 3 purple, blue' },
+  { phase: 'now', src: 'buy', item: 'Slim Cat6, 0.5 m (rear device runs)', qty: 4, lo: 8, hi: 12, status: 'Estimate', note: 'Studio, NAS, Jetson, bridge' },
+  { phase: 'now', src: 'buy', item: 'Flat Cat6, 2 m (patch panel → laptop dock)', qty: 3, lo: 12, hi: 18, status: 'Estimate', note: 'Purple if available' },
+  { phase: 'now', src: 'buy', item: 'Cat6 keystone couplers, 10-pack', qty: 1, lo: 8, hi: 12, status: 'Estimate', note: 'Pass-through, no punch-down tool needed' },
+  { phase: 'now', src: 'buy', item: 'USB-C to Gigabit Ethernet adapter', qty: 2, lo: 20, hi: 28, status: 'Estimate', note: 'Intel MBP and Dell have no RJ45' },
+  { phase: 'now', src: 'buy', item: 'M6 cage nuts + screws, 20-pack', qty: 1, lo: 6, hi: 10, status: 'Estimate', note: 'For the printed panels' },
+  { phase: 'now', src: 'buy', item: 'Hook-and-loop cable ties, roll', qty: 1, lo: 6, hi: 10, status: 'Estimate', note: 'No zip ties' },
+  { phase: 'now', src: 'print', item: 'Filament or library print fees (~700 g)', qty: 1, lo: 30, hi: 50, status: 'Estimate', note: 'Platinum-grey PLA + PETG; libraries charge per gram' },
+  { phase: 'later', src: 'buy', item: 'NAS board, N100/N150 mini-ITX, 6 × SATA', qty: 1, lo: 130, hi: 180, status: 'Estimate', note: 'Spring, with the NAS phase' },
+  { phase: 'later', src: 'buy', item: '2 TB SATA SSD', qty: 4, lo: 400, hi: 480, status: 'Estimate', note: '4 × 1 TB halves this' },
+  { phase: 'later', src: 'buy', item: '16 GB SO-DIMM + picoPSU kit', qty: 1, lo: 70, hi: 90, status: 'Estimate', note: '' },
+  { phase: 'later', src: 'buy', item: 'Jetson Orin Nano Super Developer Kit', qty: 1, lo: 399, hi: 399, status: 'Listed', note: 'List price since July 2026; May in the plan' },
+];
+
+// 3D prints. g = grams, hr = hours (estimates for a 0.4 mm nozzle, 0.2 mm layers).
+const PRINTS = [
+  { part: 'CLARISSA nameplate, 1U solid blank', mat: 'PLA platinum + black', g: 45, hr: 3, bed: '256 one-piece / split', source: 'MakerWorld 10" rack kit blank', url: 'https://makerworld.com/en/models/1071483-server-network-rack-10-inch', phase: 'now' },
+  { part: 'AI HOMELAB window, 2U solid blank', mat: 'PLA platinum', g: 90, hr: 5, bed: '256 one-piece / split', source: 'MakerWorld 10" rack kit blank', url: 'https://makerworld.com/en/models/1071483-server-network-rack-10-inch', phase: 'now' },
+  { part: 'Doodle blank, 1U', mat: 'PLA black', g: 45, hr: 3, bed: '256 one-piece / split', source: 'MakerWorld 10" rack kit blank', url: 'https://makerworld.com/en/models/1071483-server-network-rack-10-inch', phase: 'now' },
+  { part: 'Keystone patch panel, 1U, 10 ports', mat: 'PETG', g: 60, hr: 4, bed: '256', source: 'Printables 10-inch keystone patch panel', url: 'https://www.printables.com/model/1088263-10-inch-keystone-patchpanel-x10-ports', phase: 'now' },
+  { part: 'Switch mount, 1U', mat: 'PETG', g: 70, hr: 4, bed: '256', source: 'MakerWorld parametric device mount', url: 'https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount', phase: 'now' },
+  { part: 'Bridge + Jetson shelf, 1U', mat: 'PETG', g: 80, hr: 5, bed: '256', source: 'MakerWorld parametric device mount', url: 'https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount', phase: 'now' },
+  { part: 'Pass-through panel, 0.5U', mat: 'PETG', g: 25, hr: 1.5, bed: '256 / split', source: 'Blank with a cord slot (custom, not modelled yet)', url: '', phase: 'now' },
+  { part: 'Clip-on D-rings ×4', mat: 'PETG', g: 15, hr: 1, bed: 'any', source: 'Custom, not modelled yet', url: '', phase: 'now' },
+  { part: '3-slot vertical laptop dock', mat: 'PETG', g: 165, hr: 10, bed: '220 one-piece', source: 'prints/cad/laptop_dock.py', url: '', phase: 'now' },
+  { part: 'Cable label clips ×20 (Cat6 + USB-C)', mat: 'PETG', g: 26, hr: 2.5, bed: 'any', source: 'prints/cad/cable_label_clip.py; holds the kit\'s 34 × 11 mm tabs', url: '', phase: 'now' },
+  { part: 'Studio shelf brush-lip strip', mat: 'PETG', g: 18, hr: 1.5, bed: '220 (turn 45°)', source: 'prints/cad/shelf_lip.py', url: '', phase: 'now' },
+  { part: 'Under-desk cable clips ×12', mat: 'PETG', g: 40, hr: 2.5, bed: 'any', source: 'Custom, not modelled yet', url: '', phase: 'now' },
+  { part: 'NAS SSD cage + board tray, 2U', mat: 'PETG', g: 150, hr: 9, bed: '256', source: 'Pick when the board is chosen', url: '', phase: 'later' },
+];
+
+const STEPS = [
+  'Paper-fit test: print the 1U blank at 10% infill first and check it against the T2 rails before printing the rest.',
+  'Build the frame on the floor. Fit the 0.5U shelf at U2.5 and check that it is level before the Studio goes on.',
+  'Mount bottom to top: pass-through, NAS slot blank, Studio shelf, bridge shelf, spare blank, switch, patch panel, window, nameplate.',
+  'Set up the Opal in repeater mode on the house Wi-Fi (from the MacBook, before it goes into the rack). Plug its LAN port into switch P4.',
+  'At the back, plug each device into its patch jack (Studio 1, NAS 2, Jetson 3, bridge 4) and strap the runs to the left rear post. Power cords go down the right rear post.',
+  'At the front, link jack n to switch port Pn with the 0.15 m patch of that colour.',
+  'Set the rack on the L-desk right end, 40 mm off the wall, directly above the UPS on the CPU shelf; drop the cords behind the desk edge.',
+  'Run three flat cables from patch jacks 5–7 along the under-desk clips to the laptop dock in the window corner. Label both ends of every cable.',
+  'Move the Studio from Wi-Fi to Ethernet: update the DHCP reservation to the en0 MAC, then reboot once and check it comes back unattended (FileVault is off, auto-login on).',
+];
+
+module.exports = { CHECKED, UNITS, PORTS, POWER, BOM, PRINTS, STEPS };
