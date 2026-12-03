@@ -47,14 +47,16 @@ Fill in the TBD cells as nodes arrive. Keep addresses out: names only.
 | Node | Role | Hardware | OS | Tailnet name | Status |
 |---|---|---|---|---|---|
 | Mac Studio | Always-on core: models, Open WebUI, dashboard, Crossfade, storage | M5 Max 18C CPU / 32C GPU, 36 GB unified memory (460 GB/s), 512 GB SSD, Mac17,14 (MHL64LL/A) | macOS 27.2.1 | `studio` | Live since 2026-11-29 |
-| MacBook Pro (2019, Intel) | Client until the Air arrives | TBD | TBD | TBD | Live, on the tailnet |
+| MacBook Pro (2019, Intel) | Client until the Air arrives, then a headless lab node in the laptop dock (wired via a USB-C Ethernet adapter) | TBD | TBD | TBD | Live, on the tailnet |
 | MacBook Air M2 16 GB | macOS work node | — | — | TBD | Planned (March) |
 | Dell 16 Plus | x86 Windows lab (Network+ / Security+ VMs) | TBD | Windows 11 Pro (planned) | TBD | TBD |
-| NAS (TrueNAS) | Backups, media library | Used small desktop + 2 × 8 TB | TrueNAS | TBD | Planned (April) |
+| NAS (TrueNAS) | Backups, media library | In-rack 2U mini NAS: N100-class mini-ITX board + 4 × 2.5" SATA SSD (replaces the used-desktop plan) | TrueNAS | TBD | Planned (spring) |
 | Jetson Orin Nano Super | Edge / CUDA node for the ArmPi | — | JetPack | TBD | Planned (May) |
 | Raspberry Pi / Arduino / other boards | Microcontroller and embedded projects | TBD | TBD | TBD | TBD |
 
 **Power:** the Studio is on a battery outlet of a CyberPower CP1350PFCLCD UPS, linked by USB. macOS shuts down at 50% UPS battery. A 54-second pull test under full GPU load passed on 2026-11-29.
+
+**Physical layout:** every always-on node lives in a 12U 10-inch rack above the UPS; laptops stand in a printed dock. See [hardware-plan.md](hardware-plan.md) and the generator in `hardware/`.
 
 **Storage:** keep model downloads under about 150 GB until the external 2 TB SSD arrives (December plan).
 
@@ -310,6 +312,7 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-12-02 | Claude Code reaches local models through a small in-repo MCP server (`tools/ollama-mcp`), not a third-party package | Stdlib only, nothing to install or update, readable in one sitting; only talks to `OLLAMA_URL`. |
 | 2026-12-02 | Turn FileVault off and auto-login as `clarissa` | macOS blocks auto-login with FileVault on, and nothing (Tailscale included) runs before the pre-boot unlock, which only works from the home LAN. This is the only way the Studio comes back unattended after a power cut. Trade-off: the disk is readable if the Mac is stolen. |
 | 2026-12-01 | Phone chat with Hermes via a Telegram bot on the `clarissa` profile, polling mode, allowlisted to Austin | Easiest supported chat app; polling needs no inbound port. |
+| 2026-12-02 | Revive the 10-inch mini rack (DeskPi RackMate T2, 12U) on the L-desk's right end above the UPS; in-rack 2U NAS; Intel MBP becomes headless in a printed laptop dock; Opal Wi-Fi bridge until a cable reaches the desk | One tidy home for every always-on node with sub-1 m power runs; the router is in another room; low budget, so non-load-bearing parts are 3D printed at the library. |
 
 ## 8. Open questions for Austin
 
