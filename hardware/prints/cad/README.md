@@ -71,7 +71,7 @@ The laptops stand on their long edge, with the bays left to right as seen from t
 
 ![shelf lip](png/shelf_lip.png) ![cross-section](png/shelf_lip_end.png)
 
-- It clips onto the **back edge** of the 0.5U shelf in the RackMate T2. It is 212 mm long, matching
+- It clips onto the **back edge** of the 0.5U shelf in the RackMate T1 Plus. It is 212 mm long, matching
   the usable shelf width.
 - A U-clip grips the shelf sheet. Its jaw gap is the shelf thickness − 0.15 mm, and the bottom jaw
   has a 1 mm lead-in chamfer. An **8 mm lip** stands above the shelf top. Six 8 × 4 mm notches let

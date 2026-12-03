@@ -11,7 +11,7 @@ Every 3D-printed part of the Clarissa build. Grams, hours and materials are kept
 
 - A 10-inch rack panel is 254 mm wide, so it fits in one piece only on a 256 mm bed (Bambu A1 / P1S). On a 250 × 210 bed (Prusa MK4) or a 220 mm bed, print the split version and screw each half to the rails.
 - Use PETG for anything that holds a device or a cable (mounts, shelves, dock, clips). PLA is fine for blank and art panels.
-- Test-fit first: print one 1U blank at low infill and try it on the T2 rails before printing the rest.
+- Test-fit first: print one 1U blank at low infill and try it on the T1 Plus rails before printing the rest.
 
 ## Community designs (linked, not copied)
 

@@ -1,22 +1,22 @@
 # Clarissa hardware plan
 
-Generated from `hardware/data.js` by `node hardware/build.js`; edit the data, not this file. Prices checked 2026-12-02.
+Generated from `hardware/data.js` by `node hardware/build.js`; edit the data, not this file. Prices checked 2026-12-03.
 
-**Summary:** a 12U DeskPi RackMate T2 on the right end of the L-desk, directly above the CP1350PFCLCD UPS on the CPU shelf, holds every always-on node. The laptops (Intel MBP headless, Dell, Air later) stand in a printed 3-slot dock in the window corner. Buy now about $404–478; print about 679 g (43 h) at the library; later about $999–1149 (NAS + Jetson).
+**Summary:** an 8U DeskPi RackMate T1 Plus on the right end of the L-desk, directly above the CP1350PFCLCD UPS on the CPU shelf, holds every always-on node; a 4U T0 Plus stacks on top when the NAS arrives (about 725 mm overall, T0 Plus height estimated). A 9U rack was ruled out: desktop 9U racks are about 200 mm deep, too shallow for the 197 mm Studio plus its rear cables. The laptops (Intel MBP headless, Dell, Air later) stand in a printed 3-slot dock in the window corner. Buy now about $373–448; print about 589 g (38 h) at the library; later about $1071–1239 (NAS + Jetson).
 
 ## Rack units (top down)
 
-| U | Unit | Source | Note |
+| Rack · U | Unit | Source | Note |
 | --- | --- | --- | --- |
-| 12–12 | CLARISSA nameplate | print | Two-colour print, or plain print + kit vinyl |
-| 10–11 | AI HOMELAB window panel | print | Solid blank; swap for a vented one if temps climb |
-| 9–9 | Keystone patch panel | print | Device runs land at the back; 0.15 m rainbow patches to the switch at the front |
-| 8–8 | 2.5G switch on a printed mount | buy | 8 × 2.5G + 1 × 10G SFP+ |
-| 7–7 | Spare 1U, doodle blank | print | Free slot for the next node |
-| 6–6 | Wi-Fi bridge + Jetson shelf | print | Opal bridge now; Jetson Orin Nano Super joins in May |
-| 3.5–5 | Mac Studio on 0.5U heavy-duty shelf | buy | Bought shelf: 25 kg rating; intake underneath, exhaust out the back |
-| 1.5–2.5 | 2U mini NAS | later | N100-class board + 4 × 2.5" SSD in a printed cage |
-| 1–0.5 | Pass-through panel | print | Power cords from the UPS enter here |
+| T0 Plus U3–4 | AI HOMELAB window panel | later | Printed now if you like; it needs the top rack to hang in |
+| T0 Plus U1–2 | 2U mini NAS | later | N100-class board + 4 × 2.5" SSD in a printed cage |
+| T1 Plus U8 | CLARISSA nameplate | print | Two-colour print, or plain print + kit vinyl |
+| T1 Plus U7 | Spare 1U, doodle blank | print | The one free slot until the top rack arrives |
+| T1 Plus U6 | Keystone patch panel | print | Device runs land at the back; 0.15 m rainbow patches to the switch at the front |
+| T1 Plus U5 | 2.5G switch on a printed mount | buy | 8 × 2.5G + 1 × 10G SFP+ |
+| T1 Plus U4 | Wi-Fi bridge + Jetson shelf | print | Opal bridge now; Jetson Orin Nano Super joins in May |
+| T1 Plus U1–3 | Mac Studio on 0.5U heavy-duty shelf | buy | Bought shelf: 25 kg rating; intake underneath, exhaust out the back |
+| T1 Plus U1 | Pass-through panel | print | Power cords from the UPS enter here |
 
 ## Port map
 
@@ -49,12 +49,12 @@ Patch jack n goes to switch port Pn with a 0.15 m patch of the same colour.
 
 Worst case on battery: 273 W of 880 W. No power strip goes into the UPS.
 
-## Buy now ($404–478)
+## Buy now ($373–448)
 
 | Item | Qty | Price | Status | Note |
 | --- | ---: | ---: | --- | --- |
-| [DeskPi RackMate T2, 12U 10" frame](https://52pi.com/products/deskpi-rackmate-10-inch-12u-server-cabinet-t2-rackmount-for-network-servers-audio-and-video-equipment) | 1 | $149–159 | Listed | $149 at 52Pi; $199.99 on Newegg |
-| [52Pi 0.5U heavy-duty rack shelf (Studio)](https://www.newegg.com/52pi-0-5u-high-duty-rack-shelf/p/2BA-01UE-00022) | 1 | $28 | Listed | Rated 25 kg; Newegg brand store |
+| [DeskPi RackMate T1 Plus, 8U 10" frame, 260 mm deep](https://www.newegg.com/52pi-t1-plus-silver-rack-cabinet/p/2BA-01UE-00040) | 1 | $118–129 | Listed | About $118 on Amazon late Nov; $109–129 price history |
+| [52Pi 0.5U heavy-duty rack shelf (Studio)](https://www.newegg.com/52pi-0-5u-high-duty-rack-shelf/p/2BA-01UE-00022) | 1 | $28 | Listed | Rated 25 kg; listed for RackMate T0/T1, confirm it fits the Plus |
 | [Unmanaged switch, 8 × 2.5G + 1 × 10G SFP+](https://www.newegg.com/yulinca-8x2-5g-1x10g-sfp-unmanaged/p/0XP-06PV-001X4) | 1 | $83–91 | Listed | YuLinca / Binardat class; body must be ≤ 210 mm wide |
 | [GL.iNet Opal (GL-SFT1200) as Wi-Fi bridge](https://store-us.gl-inet.com/collections/us-local-free-shipping/products/united-states-opal-gl-sft1200-gigabit-wireless-router-dual-band-openwrt-ipv6-tor) | 1 | $40 | Listed | Repeater mode; LAN port feeds the switch |
 | Slim Cat6 patch cables, 0.15 m, rainbow colours | 8 | $14–20 | Estimate | Front patches: green, yellow, orange, red, 3 purple, blue |
@@ -66,10 +66,11 @@ Worst case on battery: 273 W of 880 W. No power strip goes into the UPS.
 | Hook-and-loop cable ties, roll | 1 | $6–10 | Estimate | No zip ties |
 | Filament or library print fees (~700 g) | 1 | $30–50 | Estimate | Platinum-grey PLA + PETG; libraries charge per gram |
 
-## Later ($999–1149)
+## Later ($1071–1239)
 
 | Item | Qty | Price | Status | Note |
 | --- | ---: | ---: | --- | --- |
+| [DeskPi RackMate T0 Plus, 4U, stacked on top](https://deskpi.com/products/deskpi-rackmate-t0-plus-rackmount-10-inch-4u-server-cabinet-for-network-servers-audio-and-video-equipment) | 1 | $72–90 | Listed | $89.99 at DeskPi (sold out 2026-12-03); $72–84 on Amazon |
 | NAS board, N100/N150 mini-ITX, 6 × SATA | 1 | $130–180 | Estimate | Spring, with the NAS phase |
 | 2 TB SATA SSD | 4 | $400–480 | Estimate | 4 × 1 TB halves this |
 | 16 GB SO-DIMM + picoPSU kit | 1 | $70–90 | Estimate |  |
@@ -82,7 +83,7 @@ See [hardware/prints/README.md](../hardware/prints/README.md) for sources and be
 | Part | Material | g | h | Bed | Phase |
 | --- | --- | ---: | ---: | --- | --- |
 | [CLARISSA nameplate, 1U solid blank](https://makerworld.com/en/models/1071483-server-network-rack-10-inch) | PLA platinum + black | 45 | 3 | 256 one-piece / split | now |
-| [AI HOMELAB window, 2U solid blank](https://makerworld.com/en/models/1071483-server-network-rack-10-inch) | PLA platinum | 90 | 5 | 256 one-piece / split | now |
+| [AI HOMELAB window, 2U solid blank](https://makerworld.com/en/models/1071483-server-network-rack-10-inch) | PLA platinum | 90 | 5 | 256 one-piece / split | later |
 | [Doodle blank, 1U](https://makerworld.com/en/models/1071483-server-network-rack-10-inch) | PLA black | 45 | 3 | 256 one-piece / split | now |
 | [Keystone patch panel, 1U, 10 ports](https://www.printables.com/model/1088263-10-inch-keystone-patchpanel-x10-ports) | PETG | 60 | 4 | 256 | now |
 | [Switch mount, 1U](https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount) | PETG | 70 | 4 | 256 | now |
@@ -101,12 +102,13 @@ Every cable gets a write-on tab at both ends: the node name at the device end, t
 
 ## Assembly order
 
-1. Paper-fit test: print the 1U blank at 10% infill first and check it against the T2 rails before printing the rest.
-2. Build the frame on the floor. Fit the 0.5U shelf at U2.5 and check that it is level before the Studio goes on.
-3. Mount bottom to top: pass-through, NAS slot blank, Studio shelf, bridge shelf, spare blank, switch, patch panel, window, nameplate.
+1. Paper-fit test: print the 1U blank at 10% infill first and check it against the T1 Plus rails before printing the rest.
+2. Build the T1 Plus on the floor. Fit the 0.5U shelf at U1.5 and check that it is level before the Studio goes on.
+3. Mount bottom to top: pass-through, Studio shelf, bridge shelf, switch, patch panel, spare blank, nameplate.
 4. Set up the Opal in repeater mode on the house Wi-Fi (from the MacBook, before it goes into the rack). Plug its LAN port into switch P4.
-5. At the back, plug each device into its patch jack (Studio 1, NAS 2, Jetson 3, bridge 4) and strap the runs to the left rear post. Power cords go down the right rear post.
+5. At the back, plug each device into its patch jack (Studio 1, Jetson 3, bridge 4) and strap the runs to the left rear post. Power cords go down the right rear post.
 6. At the front, link jack n to switch port Pn with the 0.15 m patch of that colour.
 7. Set the rack on the L-desk right end, 40 mm off the wall, directly above the UPS on the CPU shelf; drop the cords behind the desk edge.
 8. Run three flat cables from patch jacks 5–7 along the under-desk clips to the laptop dock in the window corner. Label both ends of every cable.
 9. Move the Studio from Wi-Fi to Ethernet: update the DHCP reservation to the en0 MAC, then reboot once and check it comes back unattended (FileVault is off, auto-login on).
+10. Spring: take the handle off the T1 Plus, seat the T0 Plus on top as DeskPi shows, and refit the handle to the T0 Plus. Mount the NAS and the window panel, then drop the NAS run down the left rear post to patch jack 2.
