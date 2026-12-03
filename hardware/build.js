@@ -69,7 +69,12 @@ const FRONT = {
   edge: (hp) => {
     const b = hp - 3;
     let s = ears(hp) + R(21, b, 212, 3, { fill: HW.plat, stroke: HW.ink, 'stroke-width': 0.3 });
-    s += R(36, b - 35, 103, 35, { fill: 'none', stroke: '#808080', 'stroke-width': 0.8, 'stroke-dasharray': '4 2.5' }) + X(87.5, b - 15, 'Jetson · May', { 'font-size': 7, 'text-anchor': 'middle', class: 'mono', fill: '#808080' });
+    // Topping DX1 II, 100 × 32 mm face: jacks left, knob right
+    s += R(36, b - 32, 100, 32, { fill: '#232427', stroke: HW.ink, 'stroke-width': 0.5, rx: 3 });
+    s += C(48, b - 12, 2.6, { fill: '#0c0c0d', stroke: '#8a8d92', 'stroke-width': 0.6 }) + C(60, b - 12, 3.2, { fill: '#0c0c0d', stroke: '#8a8d92', 'stroke-width': 0.6 }) + C(72, b - 12, 2.6, { fill: '#0c0c0d', stroke: '#8a8d92', 'stroke-width': 0.6 });
+    s += C(92, b - 12, 1, { fill: RB.blue });
+    s += X(56, b - 22, 'DX1 II', { 'font-size': 5, 'text-anchor': 'middle', class: 'mono', fill: '#b9bcc1' });
+    s += C(119, b - 16, 11, { fill: '#3a3c40', stroke: '#8a8d92', 'stroke-width': 0.8 }) + L(119, b - 25, 119, b - 20, { stroke: '#e8e8e8', 'stroke-width': 1 });
     s += R(152, b - 25, 68, 25, { fill: '#f0eee9', stroke: HW.ink, 'stroke-width': 0.5, rx: 3 }) + C(160, b - 8, 1, { fill: RB.green }) + C(165, b - 8, 1, { fill: '#9fd0f8' }) + X(190, b - 12, 'Opal', { 'font-size': 6, 'text-anchor': 'middle', class: 'mono', fill: HW.ink });
     return s;
   },
@@ -148,8 +153,9 @@ function rackRear() {
   let g = frame(BASE, true, false);
   g += R(PX, -(zU('base', 0.5) - 0.4), 254, 0.5 * U - 0.8, { fill: HW.plat });
   g += Gt(PX + 28.5, -(zU('base', 0.5) + 3 + 95), R(0, 0, 197, 87, { fill: HW.alu, stroke: HW.aluD, 'stroke-width': 0.7, rx: 7 }) + R(14, 8, 169, 46, { fill: '#c9ccd0', rx: 3 }) + X(98.5, 34, 'exhaust · keep open', { 'font-size': 10, 'text-anchor': 'middle', class: 'mono', fill: '#444' }));
-  g += box('base', 3, 1, 210, 'Jetson · Opal', false, '#2f3033') + box('base', 4, 1, 200, 'switch rear · 12 V in', false) + box('base', 5, 1, 220, 'coupler backs 1–10', false, '#55585d') + box('base', 6, 1, 230, 'spare', true) + box('base', 7, 1, 230, '', true);
+  g += box('base', 3, 1, 210, 'Opal · DX1', false, '#2f3033') + box('base', 4, 1, 200, 'switch rear · 12 V in', false) + box('base', 5, 1, 220, 'coupler backs 1–10', false, '#55585d') + box('base', 6, 1, 230, 'spare', true) + box('base', 7, 1, 230, '', true);
   s += g;
+  { const ux = PX + 254 - 86, y1 = -(zU('base', 3) - 0.4), y2 = -(zU('base', 0.5) + 3 + 95); s += L(ux, y1, ux, y2, { stroke: '#b9bcc1', 'stroke-width': 2.4 }) + X(ux - 5, (y1 + y2) / 2 + 3.5, 'USB-C to Studio', { 'font-size': 9, 'text-anchor': 'end', class: 'mono', fill: '#b9bcc1' }); }
   s += ghostRack(TOPR, frame(TOPR, true, true) + box('top', 0, 2, 230, 'NAS · spring', true) + box('top', 2, 2, 230, '', true));
   const jackX = (n) => PX + 254 - (30 + (n - 1) * 19.6 + 7.3), jz = -zU('base', 5.5);
   const runs = [
@@ -228,7 +234,7 @@ function dock() {
 function network() {
   const node = (x, y, w, t, sub, fill, dashed) => R(x, y, w, 34, { fill, stroke: '#111', 'stroke-width': 1, 'stroke-dasharray': dashed ? '5 3' : undefined }) + X(x + 8, y + 15, t, { 'font-size': 12, class: 'mono b', fill: '#111' }) + X(x + 8, y + 28, sub, { 'font-size': 10, class: 'mono', fill: '#333' });
   let s = '';
-  s += node(0, 20, 150, 'router', 'other room', '#f7f7f5') + node(205, 20, 150, 'Opal bridge', 'U5 · repeater', RB.red) + node(410, 20, 150, 'switch', 'U7 · 8 × 2.5G', '#c8c4bf');
+  s += node(0, 20, 150, 'router', 'other room', '#f7f7f5') + node(205, 20, 150, 'Opal bridge', `${uNo('edge')} · repeater`, RB.red) + node(410, 20, 150, 'switch', `${uNo('switch')} · 8 × 2.5G`, '#c8c4bf');
   s += [10, 18, 26].map((r) => P(`M${f(165 - r * 0.2)},${f(37 - r * 0.55)} a ${r} ${r} 0 0 1 0,${f(r * 1.1)}`, { fill: 'none', stroke: RB.red, 'stroke-width': 1.5 })).join('') + L(355, 37, 410, 37, { stroke: RB.red, 'stroke-width': 3 });
   const leaves = D.PORTS.slice(0, 8).filter((p) => p.port !== 'P4');
   leaves.forEach((p, i) => {
@@ -244,6 +250,7 @@ function network() {
 // ---------- page ----------
 const money = (lo, hi) => (lo === hi ? `$${lo}` : `$${lo}–${hi}`);
 const srcTag = (s) => `<span class="tag t-${s}">${s}</span>`;
+const uNo = (k) => uRange(D.UNITS.find((u) => u.key === k)).split(' ').pop();
 const uRange = (u) => { const a = Math.floor(u.u0) + 1, b = Math.ceil(u.u0 + u.h); return `${RK[u.rack].short} U${a === b ? a : `${a}–${b}`}`; };
 const rackHead = (r) => `<li class="split"><span></span><b>${r.short} ${r.nU}U · ${r.phase === 'now' ? 'now' : 'spring, stacked on top'}</b></li>`;
 const unitRows = ORDERED.map((u, i) => `${!i || ORDERED[i - 1].rack !== u.rack ? rackHead(RK[u.rack]) : ''}<li><span class="n n-${u.src}">${i + 1}</span><div><b>${esc(u.name)}</b> <span class="u">${uRange(u)}</span> ${srcTag(u.src)}<br><span class="cap">${esc(u.note)}</span></div></li>`).join('');

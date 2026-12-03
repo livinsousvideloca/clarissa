@@ -56,7 +56,7 @@ Fill in the TBD cells as nodes arrive. Keep addresses out: names only.
 
 **Power:** the Studio is on a battery outlet of a CyberPower CP1350PFCLCD UPS, linked by USB. macOS shuts down at 50% UPS battery. A 54-second pull test under full GPU load passed on 2026-11-29.
 
-**Physical layout:** every always-on node lives in a 10-inch rack above the UPS (8U now, 4U stacked on top in spring); laptops stand in a printed dock. See [hardware-plan.md](hardware-plan.md) and the generator in `hardware/`.
+**Physical layout:** every always-on node lives in a 10-inch rack above the UPS (8U now, 4U stacked on top in spring); laptops stand in a printed dock. Studio audio goes to a Topping DX1 II DAC/headphone amp on the rack's bridge shelf (USB-C to the Studio, which also powers it). See [hardware-plan.md](hardware-plan.md) and the generator in `hardware/`.
 
 **Storage:** keep model downloads under about 150 GB until the external 2 TB SSD arrives (December plan).
 
@@ -313,6 +313,7 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-12-02 | Turn FileVault off and auto-login as `clarissa` | macOS blocks auto-login with FileVault on, and nothing (Tailscale included) runs before the pre-boot unlock, which only works from the home LAN. This is the only way the Studio comes back unattended after a power cut. Trade-off: the disk is readable if the Mac is stolen. |
 | 2026-12-01 | Phone chat with Hermes via a Telegram bot on the `clarissa` profile, polling mode, allowlisted to Austin | Easiest supported chat app; polling needs no inbound port. |
 | 2026-12-02 | Revive the 10-inch mini rack (DeskPi RackMate T1 Plus 8U now, T0 Plus 4U stacked on top in spring; 9U desk racks are ~200 mm deep, too shallow for the Studio) on the L-desk's right end above the UPS; in-rack 2U NAS; Intel MBP becomes headless in a printed laptop dock; Opal Wi-Fi bridge until a cable reaches the desk | One tidy home for every always-on node with sub-1 m power runs; the router is in another room; low budget, so non-load-bearing parts are 3D printed at the library. |
+| 2026-12-03 | Topping DX1 II as the Studio's DAC/headphone amp, on the rack's bridge shelf beside the Opal; it moves into the Opal's spot when Ethernet reaches the desk, leaving the other half for the Jetson | One USB-C cable for audio and power from the Studio, so no brick or UPS outlet; 100 × 32 mm fits a 1U shelf with the knob and jacks at the front. |
 
 ## 8. Open questions for Austin
 
