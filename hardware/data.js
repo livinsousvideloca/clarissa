@@ -89,7 +89,7 @@ const STEPS = [
   'At the front, link jack n to switch port Pn with the 0.15 m patch of that colour.',
   'Set the rack on the L-desk right end, 40 mm off the wall, directly above the UPS on the CPU shelf; drop the cords behind the desk edge.',
   'Run three flat cables from patch jacks 5–7 along the under-desk clips to the laptop dock in the window corner. Label both ends of every cable.',
-  'Move the Studio from Wi-Fi to Ethernet: update the DHCP reservation to the en0 MAC, then re-test the pre-boot unlock (ssh studio-unlock).',
+  'Move the Studio from Wi-Fi to Ethernet: update the DHCP reservation to the en0 MAC, then reboot once and check it comes back unattended (FileVault is off, auto-login on).',
 ];
 
 module.exports = { CHECKED, UNITS, PORTS, POWER, BOM, PRINTS, STEPS };

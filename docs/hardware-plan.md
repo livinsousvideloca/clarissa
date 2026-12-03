@@ -108,4 +108,4 @@ Every cable gets a write-on tab at both ends: the node name at the device end, t
 6. At the front, link jack n to switch port Pn with the 0.15 m patch of that colour.
 7. Set the rack on the L-desk right end, 40 mm off the wall, directly above the UPS on the CPU shelf; drop the cords behind the desk edge.
 8. Run three flat cables from patch jacks 5–7 along the under-desk clips to the laptop dock in the window corner. Label both ends of every cable.
-9. Move the Studio from Wi-Fi to Ethernet: update the DHCP reservation to the en0 MAC, then re-test the pre-boot unlock (ssh studio-unlock).
+9. Move the Studio from Wi-Fi to Ethernet: update the DHCP reservation to the en0 MAC, then reboot once and check it comes back unattended (FileVault is off, auto-login on).

@@ -320,7 +320,7 @@ ol.steps{margin:0;padding-left:22px}ol.steps li{margin:6px 0}
 </div>
 
 <div class="win"><div class="bar"><i></i><b>Network</b></div><div class="pane"><div class="draw">${network()}</div>
-<p class="cap">The router is in another room, so the Opal joins the house Wi-Fi in repeater mode and hands the rack a wired uplink. The Studio moves from Wi-Fi to en0, which makes the pre-boot FileVault unlock more predictable. When a cable run or MoCA becomes possible, it replaces the Opal on port P4 and nothing else changes.</p></div></div>
+<p class="cap">The router is in another room, so the Opal joins the house Wi-Fi in repeater mode and hands the rack a wired uplink. The Studio moves from Wi-Fi to en0, so it rejoins the network reliably after an unattended reboot. When a cable run or MoCA becomes possible, it replaces the Opal on port P4 and nothing else changes.</p></div></div>
 
 <div class="two">
   <div class="win"><div class="bar"><i></i><b>Port map</b></div><div class="pane scroll"><table class="stack"><thead><tr><th>Port</th><th>Goes to</th><th>Rear run</th></tr></thead><tbody>${portRows}</tbody></table></div></div>
