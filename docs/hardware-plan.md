@@ -2,7 +2,7 @@
 
 Generated from `hardware/data.js` by `node hardware/build.js`; edit the data, not this file. Prices checked 2026-12-02.
 
-**Summary:** a 12U DeskPi RackMate T2 on the right end of the L-desk, directly above the CP1350PFCLCD UPS on the CPU shelf, holds every always-on node. The laptops (Intel MBP headless, Dell, Air later) stand in a printed 3-slot dock in the window corner. Buy now about $404–478; print about 740 g (43 h) at the library; later about $999–1149 (NAS + Jetson).
+**Summary:** a 12U DeskPi RackMate T2 on the right end of the L-desk, directly above the CP1350PFCLCD UPS on the CPU shelf, holds every always-on node. The laptops (Intel MBP headless, Dell, Air later) stand in a printed 3-slot dock in the window corner. Buy now about $404–478; print about 679 g (43 h) at the library; later about $999–1149 (NAS + Jetson).
 
 ## Rack units (top down)
 
@@ -89,8 +89,9 @@ See [hardware/prints/README.md](../hardware/prints/README.md) for sources and be
 | [Bridge + Jetson shelf, 1U](https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount) | PETG | 80 | 5 | 256 | now |
 | Pass-through panel, 0.5U | PETG | 25 | 1.5 | 256 / split | now |
 | Clip-on D-rings ×4 | PETG | 15 | 1 | any | now |
-| 3-slot vertical laptop dock | PETG | 250 | 12 | 220 (two halves) | now |
-| Cable label tabs ×20 | PLA white | 20 | 1.5 | any | now |
+| 3-slot vertical laptop dock | PETG | 165 | 10 | 220 one-piece | now |
+| Cable label clips ×20 (Cat6 + USB-C) | PETG | 26 | 2.5 | any | now |
+| Studio shelf brush-lip strip | PETG | 18 | 1.5 | 220 (turn 45°) | now |
 | Under-desk cable clips ×12 | PETG | 40 | 2.5 | any | now |
 | NAS SSD cage + board tray, 2U | PETG | 150 | 9 | 256 | later |
 

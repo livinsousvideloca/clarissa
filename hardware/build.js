@@ -188,8 +188,8 @@ function deskPlan() {
 
 // ---------- laptop dock, front view (mm) ----------
 function dock() {
-  const slots = [{ n: 'Intel MBP', t: 16.2, h: 245.9, c: '#8d9096' }, { n: 'Dell 16 Plus', t: 18.5, h: 251, c: '#5d6066' }, { n: 'Air (March)', t: 11.3, h: 215, c: '#e6dac3', ghost: true }];
-  const wall = 7, cl = 2, wallH = 60;
+  const slots = [{ n: 'Intel MBP', t: 16.2, h: 245.9, c: '#8d9096' }, { n: 'Dell 16 Plus', t: 16.99, h: 251, c: '#5d6066' }, { n: 'Air (March)', t: 11.3, h: 215, c: '#e6dac3', ghost: true }];
+  const wall = 6, cl = 2, wallH = 60;
   let x = 20, s = R(0, -12, 160, 12, { fill: HW.plat, stroke: HW.ink, 'stroke-width': 0.6 });
   s += R(x - wall, -12 - wallH, wall, wallH, { fill: HW.plat, stroke: HW.ink, 'stroke-width': 0.6 });
   slots.forEach((sl, i) => {
@@ -203,7 +203,7 @@ function dock() {
     x += wall;
   });
   s += R(x + 6, -34, 46, 22, { fill: 'none', stroke: RB.purple, 'stroke-width': 0.8, 'stroke-dasharray': '3 2' }) + X(x + 29, -20, 'cable comb', { 'font-size': 7, 'text-anchor': 'middle', class: 'mono', fill: 'currentColor' });
-  s += X(0, 22, 'slot widths in mm · 2 mm clearance · walls 7 mm, 60 mm tall', { 'font-size': 7, class: 'mono', fill: 'currentColor' });
+  s += X(0, 22, 'slot widths in mm · 2 mm clearance · dividers 6 mm, slots 60 mm deep', { 'font-size': 7, class: 'mono', fill: 'currentColor' });
   return `<svg viewBox="-6 -275 176 305" role="img" aria-label="Laptop dock, front view" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }
 
@@ -316,7 +316,7 @@ ol.steps{margin:0;padding-left:22px}ol.steps li{margin:6px 0}
   <div class="win"><div class="bar"><i></i><b>Rear wiring</b></div><div class="pane"><div class="draw">${rackRear()}</div>
   <p class="cap">Devices plug into the backs of the patch-panel couplers. At the front, 0.15 m patches in the same colour run jack n to switch port Pn. Data runs down the left rear post and power down the right one, straight to the UPS. Dashed runs arrive with the NAS and the Jetson.</p></div></div>
   <div class="win"><div class="bar"><i></i><b>Laptop dock</b></div><div class="pane"><div class="draw sm">${dock()}</div>
-  <p class="cap">Printed in PETG as two halves that fit a 220 mm bed. The Intel MacBook Pro lives here closed and headless; the Dell sits closed, with HDMI to the monitor. The Air's slot waits for nights, once it arrives in March. Each bay has a pass-through at the back for USB-C power and Ethernet.</p></div></div>
+  <p class="cap">Printed in PETG in one piece (150 × 120 mm) that fits a 220 mm bed; measure the Dell before printing. The Intel MacBook Pro lives here closed and headless; the Dell sits closed, with HDMI to the monitor. The Air's slot waits for nights, once it arrives in March. Each bay has a pass-through at the back for USB-C power and Ethernet.</p></div></div>
 </div>
 
 <div class="win"><div class="bar"><i></i><b>Network</b></div><div class="pane"><div class="draw">${network()}</div>

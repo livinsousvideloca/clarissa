@@ -26,4 +26,10 @@ Licences vary by listing and were not checked. Read each page before printing or
 
 ## Custom parts (`cad/`)
 
-These are the 3-slot laptop dock, cable label tabs, under-desk clips, clip-on D-rings and the pass-through panel. They are drawn as parametric models, each sized to fit a 220 × 220 bed.
+Modelled in [`cad/`](cad/README.md) as build123d scripts, with STL, STEP and preview images. They fit a 220 × 220 bed and need no supports:
+
+- 3-slot laptop dock: one piece, 150 × 120 mm. **Measure the Dell first.** The bay is sized from Dell's listed 16.99 mm.
+- Cable label clips for slim Cat6 and USB-C, holding the kit's 34 × 11 mm tabs.
+- Studio shelf brush-lip strip. **Measure the shelf's sheet thickness first.**
+
+Not modelled yet: under-desk cable clips, clip-on D-rings and the 0.5U pass-through panel.

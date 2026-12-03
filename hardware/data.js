@@ -72,11 +72,12 @@ const PRINTS = [
   { part: 'Keystone patch panel, 1U, 10 ports', mat: 'PETG', g: 60, hr: 4, bed: '256', source: 'Printables 10-inch keystone patch panel', url: 'https://www.printables.com/model/1088263-10-inch-keystone-patchpanel-x10-ports', phase: 'now' },
   { part: 'Switch mount, 1U', mat: 'PETG', g: 70, hr: 4, bed: '256', source: 'MakerWorld parametric device mount', url: 'https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount', phase: 'now' },
   { part: 'Bridge + Jetson shelf, 1U', mat: 'PETG', g: 80, hr: 5, bed: '256', source: 'MakerWorld parametric device mount', url: 'https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount', phase: 'now' },
-  { part: 'Pass-through panel, 0.5U', mat: 'PETG', g: 25, hr: 1.5, bed: '256 / split', source: 'Blank with a cord slot (custom)', url: '', phase: 'now' },
-  { part: 'Clip-on D-rings ×4', mat: 'PETG', g: 15, hr: 1, bed: 'any', source: 'Custom', url: '', phase: 'now' },
-  { part: '3-slot vertical laptop dock', mat: 'PETG', g: 250, hr: 12, bed: '220 (two halves)', source: 'Custom, sized to the three laptops', url: '', phase: 'now' },
-  { part: 'Cable label tabs ×20', mat: 'PLA white', g: 20, hr: 1.5, bed: 'any', source: 'Custom, fits the kit\'s 34 × 11 mm tabs', url: '', phase: 'now' },
-  { part: 'Under-desk cable clips ×12', mat: 'PETG', g: 40, hr: 2.5, bed: 'any', source: 'Custom', url: '', phase: 'now' },
+  { part: 'Pass-through panel, 0.5U', mat: 'PETG', g: 25, hr: 1.5, bed: '256 / split', source: 'Blank with a cord slot (custom, not modelled yet)', url: '', phase: 'now' },
+  { part: 'Clip-on D-rings ×4', mat: 'PETG', g: 15, hr: 1, bed: 'any', source: 'Custom, not modelled yet', url: '', phase: 'now' },
+  { part: '3-slot vertical laptop dock', mat: 'PETG', g: 165, hr: 10, bed: '220 one-piece', source: 'prints/cad/laptop_dock.py', url: '', phase: 'now' },
+  { part: 'Cable label clips ×20 (Cat6 + USB-C)', mat: 'PETG', g: 26, hr: 2.5, bed: 'any', source: 'prints/cad/cable_label_clip.py; holds the kit\'s 34 × 11 mm tabs', url: '', phase: 'now' },
+  { part: 'Studio shelf brush-lip strip', mat: 'PETG', g: 18, hr: 1.5, bed: '220 (turn 45°)', source: 'prints/cad/shelf_lip.py', url: '', phase: 'now' },
+  { part: 'Under-desk cable clips ×12', mat: 'PETG', g: 40, hr: 2.5, bed: 'any', source: 'Custom, not modelled yet', url: '', phase: 'now' },
   { part: 'NAS SSD cage + board tray, 2U', mat: 'PETG', g: 150, hr: 9, bed: '256', source: 'Pick when the board is chosen', url: '', phase: 'later' },
 ];
 
