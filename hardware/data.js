@@ -46,6 +46,7 @@ const POWER = [
   { dev: 'Switch', outlet: 'Battery', w: 12, note: '12 V brick' },
   { dev: 'Opal bridge', outlet: 'Battery', w: 6, note: 'USB-C 5 V' },
   { dev: 'Topping DX1 II', outlet: 'Studio USB', w: 3, note: 'Bus-powered from the Studio, so it rides the UPS with it' },
+  { dev: 'Fast-tier NVMe (later)', outlet: 'Studio USB', w: 7, note: 'Bus-powered from the Studio' },
   { dev: 'NAS (later)', outlet: 'Battery', w: 30, note: 'picoPSU brick' },
   { dev: 'Jetson (later)', outlet: 'Battery', w: 25, note: '19 V brick, Super mode' },
   { dev: 'Spare', outlet: 'Battery', w: 0, note: 'keep one free' },
@@ -70,6 +71,8 @@ const BOM = [
   { phase: 'now', src: 'buy', item: 'Hook-and-loop cable ties, roll', qty: 1, lo: 6, hi: 10, status: 'Estimate', note: 'No zip ties' },
   { phase: 'now', src: 'print', item: 'Filament or library print fees (~700 g)', qty: 1, lo: 30, hi: 50, status: 'Estimate', note: 'Platinum-grey PLA + PETG; libraries charge per gram' },
   { phase: 'later', src: 'buy', item: 'DeskPi RackMate T0 Plus, 4U, stacked on top', qty: 1, lo: 72, hi: 90, status: 'Listed', note: '$89.99 at DeskPi (sold out 2026-12-03); $72–84 on Amazon', url: 'https://deskpi.com/products/deskpi-rackmate-t0-plus-rackmount-10-inch-4u-server-cabinet-for-network-servers-audio-and-video-equipment' },
+  { phase: 'later', src: 'buy', item: '2 TB NVMe SSD (fast tier: model library, datasets)', qty: 1, lo: 120, hi: 305, status: 'Estimate', note: 'Prices swung widely in Nov 2026; buy on sale, or when the Studio drops under 100 GB free' },
+  { phase: 'later', src: 'buy', item: 'USB4 40 Gbps NVMe enclosure (ASM2464PD class) + short cable', qty: 1, lo: 87, hi: 146, status: 'Estimate', note: 'Not plain USB: about 3× faster, and TRIM works. Bus-powered from the Studio' },
   { phase: 'later', src: 'buy', item: 'NAS board, N100/N150 mini-ITX, 6 × SATA', qty: 1, lo: 130, hi: 180, status: 'Estimate', note: 'Spring, with the NAS phase' },
   { phase: 'later', src: 'buy', item: '2 TB SATA SSD', qty: 4, lo: 400, hi: 480, status: 'Estimate', note: '4 × 1 TB halves this' },
   { phase: 'later', src: 'buy', item: '16 GB SO-DIMM + picoPSU kit', qty: 1, lo: 70, hi: 90, status: 'Estimate', note: '' },
@@ -106,6 +109,7 @@ const STEPS = [
   'Run three flat cables from patch jacks 5–7 along the under-desk clips to the laptop dock in the window corner. Label both ends of every cable.',
   'Move the Studio from Wi-Fi to Ethernet: update the DHCP reservation to the en0 MAC, then reboot once and check it comes back unattended (FileVault is off, auto-login on).',
   'When Ethernet reaches the desk: retire the Opal, run the new cable to patch jack 4, slide the DX1 into the right half and leave the left half for the Jetson. If the Jetson arrives first, park the Opal on the spare 1U until then.',
+  'Fast tier, when the Studio drops under 100 GB free (180 GB free on 2026-12-07): fit the NVMe in the USB4 enclosure, strap it to the left rear post beside the Studio and clear of its exhaust, and plug it into a Studio Thunderbolt port. Format it APFS, point OLLAMA_MODELS at it, and make Ollama wait for the volume at boot. Keep only re-downloadable data there until the NAS backs it up.',
   'Spring: take the handle off the T1 Plus, seat the T0 Plus on top as DeskPi shows, and refit the handle to the T0 Plus. Mount the NAS and the window panel, then drop the NAS run down the left rear post to patch jack 2.',
 ];
 

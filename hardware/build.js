@@ -334,7 +334,7 @@ ol.steps{margin:0;padding-left:22px}ol.steps li{margin:6px 0}
     <div class="figs">
       <div><b>${money(T.nowLo, T.nowHi)}</b><span class="cap">to buy now</span></div>
       <div><b>${G.g} g</b><span class="cap">to print now · about ${Math.round(G.hr)} h</span></div>
-      <div><b>${money(T.laterLo, T.laterHi)}</b><span class="cap">later: NAS + Jetson</span></div>
+      <div><b>${money(T.laterLo, T.laterHi)}</b><span class="cap">later: NAS, Jetson, fast storage</span></div>
       <div><b>${peakW} W</b><span class="cap">peak on battery, of 880 W</span></div>
     </div>
     <div class="win"><div class="bar"><i></i><b>Rack units, top down</b></div><div class="pane"><ol class="units">${unitRows}</ol>

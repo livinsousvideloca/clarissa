@@ -2,7 +2,7 @@
 
 Generated from `hardware/data.js` by `node hardware/build.js`; edit the data, not this file. Prices checked 2026-12-03.
 
-**Summary:** an 8U DeskPi RackMate T1 Plus on the right end of the L-desk, directly above the CP1350PFCLCD UPS on the CPU shelf, holds every always-on node; a 4U T0 Plus stacks on top when the NAS arrives (about 725 mm overall, T0 Plus height estimated). A 9U rack was ruled out: desktop 9U racks are about 200 mm deep, too shallow for the 197 mm Studio plus its rear cables. The laptops (Intel MBP headless, Dell, Air later) stand in a printed 3-slot dock in the window corner. Buy now about $500–577; print about 609 g (40 h) at the library; later about $1071–1239 (NAS + Jetson).
+**Summary:** an 8U DeskPi RackMate T1 Plus on the right end of the L-desk, directly above the CP1350PFCLCD UPS on the CPU shelf, holds every always-on node; a 4U T0 Plus stacks on top when the NAS arrives (about 725 mm overall, T0 Plus height estimated). A 9U rack was ruled out: desktop 9U racks are about 200 mm deep, too shallow for the 197 mm Studio plus its rear cables. The laptops (Intel MBP headless, Dell, Air later) stand in a printed 3-slot dock in the window corner. Buy now about $500–577; print about 609 g (40 h) at the library; later about $1278–1690 (NAS + Jetson).
 
 ## Rack units (top down)
 
@@ -42,6 +42,7 @@ Patch jack n goes to switch port Pn with a 0.15 m patch of the same colour.
 | Switch | Battery | 12 | 12 V brick |
 | Opal bridge | Battery | 6 | USB-C 5 V |
 | Topping DX1 II | Studio USB | 3 | Bus-powered from the Studio, so it rides the UPS with it |
+| Fast-tier NVMe (later) | Studio USB | 7 | Bus-powered from the Studio |
 | NAS (later) | Battery | 30 | picoPSU brick |
 | Jetson (later) | Battery | 25 | 19 V brick, Super mode |
 | Spare | Battery |  | keep one free |
@@ -69,11 +70,13 @@ Worst case on battery: 273 W of 880 W. No power strip goes into the UPS.
 | Hook-and-loop cable ties, roll | 1 | $6–10 | Estimate | No zip ties |
 | Filament or library print fees (~700 g) | 1 | $30–50 | Estimate | Platinum-grey PLA + PETG; libraries charge per gram |
 
-## Later ($1071–1239)
+## Later ($1278–1690)
 
 | Item | Qty | Price | Status | Note |
 | --- | ---: | ---: | --- | --- |
 | [DeskPi RackMate T0 Plus, 4U, stacked on top](https://deskpi.com/products/deskpi-rackmate-t0-plus-rackmount-10-inch-4u-server-cabinet-for-network-servers-audio-and-video-equipment) | 1 | $72–90 | Listed | $89.99 at DeskPi (sold out 2026-12-03); $72–84 on Amazon |
+| 2 TB NVMe SSD (fast tier: model library, datasets) | 1 | $120–305 | Estimate | Prices swung widely in Nov 2026; buy on sale, or when the Studio drops under 100 GB free |
+| USB4 40 Gbps NVMe enclosure (ASM2464PD class) + short cable | 1 | $87–146 | Estimate | Not plain USB: about 3× faster, and TRIM works. Bus-powered from the Studio |
 | NAS board, N100/N150 mini-ITX, 6 × SATA | 1 | $130–180 | Estimate | Spring, with the NAS phase |
 | 2 TB SATA SSD | 4 | $400–480 | Estimate | 4 × 1 TB halves this |
 | 16 GB SO-DIMM + picoPSU kit | 1 | $70–90 | Estimate |  |
@@ -117,4 +120,5 @@ Every cable gets a write-on tab at both ends: the node name at the device end, t
 9. Run three flat cables from patch jacks 5–7 along the under-desk clips to the laptop dock in the window corner. Label both ends of every cable.
 10. Move the Studio from Wi-Fi to Ethernet: update the DHCP reservation to the en0 MAC, then reboot once and check it comes back unattended (FileVault is off, auto-login on).
 11. When Ethernet reaches the desk: retire the Opal, run the new cable to patch jack 4, slide the DX1 into the right half and leave the left half for the Jetson. If the Jetson arrives first, park the Opal on the spare 1U until then.
-12. Spring: take the handle off the T1 Plus, seat the T0 Plus on top as DeskPi shows, and refit the handle to the T0 Plus. Mount the NAS and the window panel, then drop the NAS run down the left rear post to patch jack 2.
+12. Fast tier, when the Studio drops under 100 GB free (180 GB free on 2026-12-07): fit the NVMe in the USB4 enclosure, strap it to the left rear post beside the Studio and clear of its exhaust, and plug it into a Studio Thunderbolt port. Format it APFS, point OLLAMA_MODELS at it, and make Ollama wait for the volume at boot. Keep only re-downloadable data there until the NAS backs it up.
+13. Spring: take the handle off the T1 Plus, seat the T0 Plus on top as DeskPi shows, and refit the handle to the T0 Plus. Mount the NAS and the window panel, then drop the NAS run down the left rear post to patch jack 2.
