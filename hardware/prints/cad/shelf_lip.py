@@ -1,5 +1,5 @@
 """Brush-lip strip for the back edge of the Mac Studio's 0.5U shelf
-(DeskPi RackMate T2, 10" rack, 212 mm usable shelf width). PETG, FDM.
+(DeskPi RackMate T1 Plus, 10" rack, 212 mm usable shelf width). PETG, FDM.
 
 A U-clip grips the shelf's back edge; an 8 mm upright lip stands on the
 shelf top so the Studio cannot slide over that edge. The top jaw reaches 8 mm

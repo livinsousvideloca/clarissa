@@ -5,9 +5,13 @@ const path = require('path');
 const D = require('./data');
 
 // ---------- checks ----------
-const totalU = D.UNITS.reduce((a, u) => a + u.h, 0);
-if (Math.abs(totalU - 12) > 1e-9) throw new Error(`rack units add to ${totalU}, not 12`);
-D.UNITS.forEach((u, i) => { if (i && Math.abs(D.UNITS[i - 1].u0 + D.UNITS[i - 1].h - u.u0) > 1e-9) throw new Error(`gap/overlap at ${u.key}`); });
+for (const r of D.RACKS) {
+  const us = D.UNITS.filter((u) => u.rack === r.id);
+  const tot = us.reduce((a, u) => a + u.h, 0);
+  if (Math.abs(tot - r.nU) > 1e-9) throw new Error(`${r.short} units add to ${tot}, not ${r.nU}`);
+  us.forEach((u, i) => { const prev = i ? us[i - 1].u0 + us[i - 1].h : 0; if (Math.abs(prev - u.u0) > 1e-9) throw new Error(`gap/overlap at ${u.key}`); });
+}
+if (D.UNITS.some((u) => !D.RACKS.find((r) => r.id === u.rack))) throw new Error('unit on an unknown rack');
 
 const sum = (rows, k) => rows.reduce((a, r) => a + r[k], 0);
 const now = D.BOM.filter((b) => b.phase === 'now'), later = D.BOM.filter((b) => b.phase === 'later');
@@ -37,10 +41,13 @@ const squiggle = (x, y, w, col) => { let d = `M${f(x)},${f(y)}`; for (let i = 0;
 const bolt = (x, y, s) => P(`M${f(x + 12 * s)},${f(y)} L${f(x + 2 * s)},${f(y + 22 * s)} H${f(x + 10 * s)} L${f(x + 6 * s)},${f(y + 40 * s)} L${f(x + 20 * s)},${f(y + 15 * s)} H${f(x + 12.5 * s)} L${f(x + 17 * s)},${f(y)}Z`, { fill: 'url(#boltg)', stroke: HW.ink, 'stroke-width': 0.6, 'stroke-linejoin': 'round' });
 
 // ---------- rack geometry (mm) ----------
-const U = 44.45, ZB = 31.3, RW = 281, HF = 596, HH = 629, PX = 13.5, PW = 254;
-const zOf = (u) => ZB + u * U;
-const HOLES = []; for (let u = 0; u < 12; u++) for (const o of [6.35, 22.225, 38.1]) HOLES.push(zOf(u) + o);
-
+const U = 44.45, RW = 281, PX = 13.5, PW = 254, HANDLE = D.HANDLE;
+const RK = Object.fromEntries(D.RACKS.map((r) => [r.id, r]));
+const BASE = D.RACKS[0], TOPR = D.RACKS[D.RACKS.length - 1];
+const zU = (rid, u) => { const r = RK[rid]; return r.z0 + (r.hf - r.nU * U) / 2 + u * U; };
+const TOTAL_H = TOPR.z0 + TOPR.hf + HANDLE;
+const ORDERED = D.UNITS.slice().sort((a, b) => zU(b.rack, b.u0) - zU(a.rack, a.u0));
+const unitNo = (u) => ORDERED.indexOf(u) + 1;
 const caps = (hp) => R(0, 0, 16, hp, { fill: 'url(#chk)' }) + R(238, 0, 16, hp, { fill: 'url(#chk)' }) + L(16, 0, 16, hp, { stroke: HW.ink, 'stroke-width': 0.6 }) + L(238, 0, 238, hp, { stroke: HW.ink, 'stroke-width': 0.6 });
 const band = (y, h = 2.6) => RBL.map((c, i) => R(16 + i * 37, y, 37, h, { fill: c })).join('');
 const ears = (hp) => R(0, 0, 21, hp, { fill: HW.rail, stroke: HW.aluD, 'stroke-width': 0.4 }) + R(233, 0, 21, hp, { fill: HW.rail, stroke: HW.aluD, 'stroke-width': 0.4 });
@@ -62,8 +69,13 @@ const FRONT = {
   edge: (hp) => {
     const b = hp - 3;
     let s = ears(hp) + R(21, b, 212, 3, { fill: HW.plat, stroke: HW.ink, 'stroke-width': 0.3 });
-    s += R(36, b - 35, 103, 35, { fill: 'none', stroke: '#808080', 'stroke-width': 0.8, 'stroke-dasharray': '4 2.5' }) + X(87.5, b - 15, 'Jetson · May', { 'font-size': 7, 'text-anchor': 'middle', class: 'mono', fill: '#808080' });
-    s += R(152, b - 25, 68, 25, { fill: '#f0eee9', stroke: HW.ink, 'stroke-width': 0.5, rx: 3 }) + C(160, b - 8, 1, { fill: RB.green }) + C(165, b - 8, 1, { fill: '#9fd0f8' }) + X(190, b - 12, 'Opal', { 'font-size': 6, 'text-anchor': 'middle', class: 'mono', fill: HW.ink });
+    s += R(25, b - 35, 103, 35, { fill: 'none', stroke: '#808080', 'stroke-width': 0.8, 'stroke-dasharray': '4 2.5' }) + X(76.5, b - 15, 'Jetson · May', { 'font-size': 7, 'text-anchor': 'middle', class: 'mono', fill: '#808080' });
+    // Topping DX1 II, 100 × 32 mm face: jacks left, knob right
+    const dx = 131, jack = { fill: '#0c0c0d', stroke: '#8a8d92', 'stroke-width': 0.6 };
+    s += R(dx, b - 32, 100, 32, { fill: '#232427', stroke: HW.ink, 'stroke-width': 0.5, rx: 3 });
+    s += C(dx + 12, b - 12, 2.6, jack) + C(dx + 24, b - 12, 3.2, jack) + C(dx + 36, b - 12, 2.6, jack) + C(dx + 56, b - 12, 1, { fill: RB.blue });
+    s += X(dx + 20, b - 22, 'DX1 II', { 'font-size': 5, 'text-anchor': 'middle', class: 'mono', fill: '#b9bcc1' });
+    s += C(dx + 83, b - 16, 11, { fill: '#3a3c40', stroke: '#8a8d92', 'stroke-width': 0.8 }) + L(dx + 83, b - 25, dx + 83, b - 20, { stroke: '#e8e8e8', 'stroke-width': 1 });
     return s;
   },
   doodle: (hp) => R(0, 0, 254, hp, { fill: HW.housing }) + R(0, 0, 16, hp, { fill: 'url(#chkd)' }) + R(238, 0, 16, hp, { fill: 'url(#chkd)' }) + star(36, 14, 6, HW.yel) + sparkle(58, 13, 4.5, HW.cyan) + squiggle(28, 32, 34, HW.pink) + bolt(80, 5, 0.85) + C(108, 12, 2.6, { fill: 'none', stroke: HW.lime, 'stroke-width': 1.2 }) + squiggle(112, 20, 40, HW.cyan) + star(160, 22, 8.5, HW.pink) + sparkle(186, 12, 3.6, HW.yel) + squiggle(176, 34, 30, HW.lime) + star(215, 26, 5.5, HW.cyan) + C(200, 36, 1.6, { fill: HW.cyan }),
@@ -103,51 +115,63 @@ const FRONT = {
 
 const DEFS = `<defs><pattern id="chk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${HW.pink}"/><rect width="4" height="4" fill="#444" opacity=".85"/><rect x="4" y="4" width="4" height="4" fill="#444" opacity=".85"/></pattern><pattern id="chkd" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#9c2c63"/><rect width="4" height="4" fill="#111"/><rect x="4" y="4" width="4" height="4" fill="#111"/></pattern><linearGradient id="boltg" x1="0" y1="0" x2="0" y2="1">${RBL.map((c, i) => `<stop offset="${f(i / 5)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`;
 
-function frame(rear) {
-  let s = R(0, -16, RW, 16, { fill: HW.steel }) + R(0, -HF, RW, 16, { fill: HW.steel });
-  s += R(0, -(HF - 16), 20, HF - 32, { fill: HW.rail, stroke: HW.aluD, 'stroke-width': 0.5 }) + R(261, -(HF - 16), 20, HF - 32, { fill: HW.rail, stroke: HW.aluD, 'stroke-width': 0.5 });
-  s += R(46, -HH, 189, 12, { fill: HW.rail, stroke: HW.aluD, 'stroke-width': 0.5, rx: 6 }) + R(52, -HH + 6, 14, HH - HF - 6, { fill: HW.rail }) + R(215, -HH + 6, 14, HH - HF - 6, { fill: HW.rail });
-  s += R(20, -(HF - 16), 241, HF - 32, { fill: '#2b2c2f' });
-  if (!rear) { s += R(13.5, -zOf(12), 21, 12 * U, { fill: '#e2e4e7', stroke: HW.aluD, 'stroke-width': 0.4 }) + R(246.5, -zOf(12), 21, 12 * U, { fill: '#e2e4e7', stroke: HW.aluD, 'stroke-width': 0.4 }); for (const z of HOLES) s += C(22.24, -z, 2.4, { fill: '#55595f' }) + C(258.76, -z, 2.4, { fill: '#55595f' }); }
-  return s + R(8, 0, 22, 5, { fill: '#222' }) + R(251, 0, 22, 5, { fill: '#222' });
+function frame(r, rear, handle) {
+  const top = -(r.z0 + r.hf), railS = { fill: HW.rail, stroke: HW.aluD, 'stroke-width': 0.5 };
+  let s = R(0, -(r.z0 + 16), RW, 16, { fill: HW.steel }) + R(0, top, RW, 16, { fill: HW.steel });
+  s += R(0, top + 16, 20, r.hf - 32, railS) + R(261, top + 16, 20, r.hf - 32, railS) + R(20, top + 16, 241, r.hf - 32, { fill: '#2b2c2f' });
+  if (!rear) {
+    const z0 = zU(r.id, 0), z1 = zU(r.id, r.nU);
+    s += R(13.5, -z1, 21, z1 - z0, { fill: '#e2e4e7', stroke: HW.aluD, 'stroke-width': 0.4 }) + R(246.5, -z1, 21, z1 - z0, { fill: '#e2e4e7', stroke: HW.aluD, 'stroke-width': 0.4 });
+    for (let u = 0; u < r.nU; u++) for (const o of [6.35, 22.225, 38.1]) { const z = zU(r.id, u) + o; s += C(22.24, -z, 2.4, { fill: '#55595f' }) + C(258.76, -z, 2.4, { fill: '#55595f' }); }
+  }
+  if (handle) s += R(46, top - HANDLE, 189, 12, { ...railS, rx: 6 }) + R(52, top - HANDLE + 6, 14, HANDLE - 6, { fill: HW.rail }) + R(215, top - HANDLE + 6, 14, HANDLE - 6, { fill: HW.rail });
+  if (r.z0 === 0) s += R(8, 0, 22, 5, { fill: '#222' }) + R(251, 0, 22, 5, { fill: '#222' });
+  return s;
 }
+const ghostRack = (r, inner) => r.phase === 'later' ? `<g opacity="0.62">${inner}</g>` + R(-3, -(r.z0 + r.hf + HANDLE + 3), RW + 6, r.hf + HANDLE + 3, { fill: 'none', stroke: 'currentColor', 'stroke-width': 1, 'stroke-dasharray': '7 4' }) : inner;
 const SRC_FILL = { buy: RB.blue, print: RB.orange, later: '#9a9a9a' };
 function rackFront() {
-  let s = DEFS + frame(false);
-  D.UNITS.forEach((u, i) => {
-    const hp = u.h * U - 0.8, top = -(zOf(u.u0 + u.h) - 0.4);
-    s += Gt(PX, top, FRONT[u.key](hp));
-    const zc = -(zOf(u.u0 + u.h / 2));
-    s += L(RW + 2, zc, RW + 16, zc, { stroke: 'currentColor', 'stroke-width': 0.6 }) + C(RW + 26, zc, 9, { fill: SRC_FILL[u.src], stroke: HW.ink, 'stroke-width': 0.6 }) + X(RW + 26, zc + 4.6, String(D.UNITS.length - i), { 'font-size': 12, 'text-anchor': 'middle', class: 'mono b', fill: u.src === 'later' ? HW.ink : HW.ink });
-  });
-  for (let u = 1; u <= 12; u++) s += X(-10, -(zOf(u - 1) + U / 2) + 4.5, String(u), { 'font-size': 13, 'text-anchor': 'end', class: 'mono', fill: 'currentColor' });
-  return `<svg viewBox="-44 ${-HH - 12} ${RW + 92} ${HH + 30}" role="img" aria-label="Front view of the 12U rack" class="rack" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  let s = DEFS;
+  for (const r of D.RACKS) {
+    let g = frame(r, false, r === TOPR);
+    for (const u of D.UNITS.filter((x) => x.rack === r.id)) g += Gt(PX, -(zU(r.id, u.u0 + u.h) - 0.4), FRONT[u.key](u.h * U - 0.8));
+    for (let k = 1; k <= r.nU; k++) g += X(-10, -(zU(r.id, k - 1) + U / 2) + 4.5, String(k), { 'font-size': 13, 'text-anchor': 'end', class: 'mono', fill: 'currentColor' });
+    s += ghostRack(r, g);
+    if (r.phase === 'later') s += X(-14, -(r.z0 + r.hf + HANDLE + 9), `${r.short} ${r.nU}U · spring`, { 'font-size': 12, class: 'mono b', fill: 'currentColor' });
+  }
+  for (const u of ORDERED) {
+    const zc = -zU(u.rack, u.u0 + u.h / 2);
+    s += L(RW + 4, zc, RW + 16, zc, { stroke: 'currentColor', 'stroke-width': 0.6 }) + C(RW + 26, zc, 9, { fill: SRC_FILL[u.src], stroke: HW.ink, 'stroke-width': 0.6 }) + X(RW + 26, zc + 4.6, String(unitNo(u)), { 'font-size': 12, 'text-anchor': 'middle', class: 'mono b', fill: HW.ink });
+  }
+  return `<svg viewBox="-44 ${-TOTAL_H - 26} ${RW + 92} ${TOTAL_H + 44}" role="img" aria-label="Front view: 8U T1 Plus now, 4U T0 Plus stacked on top later" class="rack" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }
 
 // rear wiring: simplified rear elevation, device runs left, power right
 function rackRear() {
-  let s = DEFS + frame(true);
-  const box = (u0, h, w, label, ghost, fill = '#3a3c40') => { const hp = h * U - 0.8, top = -(zOf(u0 + h) - 0.4), x = PX + (254 - w) / 2; return R(x, top + (ghost ? 0 : hp - Math.min(hp, 90)), w, ghost ? hp : Math.min(hp, 90), { fill: ghost ? 'none' : fill, stroke: ghost ? '#9a9a9a' : '#111', 'stroke-width': 0.8, 'stroke-dasharray': ghost ? '5 3' : undefined, rx: 2 }) + X(PX + 127, top + hp / 2 + 4, label, { 'font-size': 11, 'text-anchor': 'middle', class: 'mono', fill: ghost ? '#9a9a9a' : '#e8e8e8' }); };
-  s += R(PX, -(zOf(0.5) - 0.4), 254, 0.5 * U - 0.8, { fill: HW.plat });
-  s += box(0.5, 2, 230, 'NAS · later', true);
-  s += Gt(PX + 28.5, -(zOf(2.5) + 3 + 95), R(0, 0, 197, 87, { fill: HW.alu, stroke: HW.aluD, 'stroke-width': 0.7, rx: 7 }) + R(14, 8, 169, 46, { fill: '#c9ccd0', rx: 3 }) + X(98.5, 34, 'exhaust · keep open', { 'font-size': 10, 'text-anchor': 'middle', class: 'mono', fill: '#444' }));
-  s += box(5, 1, 210, 'Jetson · Opal', false, '#2f3033') + box(6, 1, 230, 'spare', true) + box(7, 1, 200, 'switch rear · 12 V in', false) + box(8, 1, 220, 'coupler backs 1–10', false, '#55585d') + box(9, 2, 230, '', true) + box(11, 1, 230, '', true);
-  // rear coupler points (seen from behind: jack 1 at the right)
-  const jackX = (n) => PX + 254 - (30 + (n - 1) * 19.6 + 7.3), jz = -(zOf(8.5));
+  let s = DEFS;
+  const box = (rid, u0, h, w, label, ghost, fill = '#3a3c40') => { const hp = h * U - 0.8, top = -(zU(rid, u0 + h) - 0.4), x = PX + (254 - w) / 2; return R(x, top + (ghost ? 0 : hp - Math.min(hp, 90)), w, ghost ? hp : Math.min(hp, 90), { fill: ghost ? 'none' : fill, stroke: ghost ? '#9a9a9a' : '#111', 'stroke-width': 0.8, 'stroke-dasharray': ghost ? '5 3' : undefined, rx: 2 }) + X(PX + 127, top + hp / 2 + 4, label, { 'font-size': 11, 'text-anchor': 'middle', class: 'mono', fill: ghost ? '#9a9a9a' : '#e8e8e8' }); };
+  let g = frame(BASE, true, false);
+  g += R(PX, -(zU('base', 0.5) - 0.4), 254, 0.5 * U - 0.8, { fill: HW.plat });
+  g += Gt(PX + 28.5, -(zU('base', 0.5) + 3 + 95), R(0, 0, 197, 87, { fill: HW.alu, stroke: HW.aluD, 'stroke-width': 0.7, rx: 7 }) + R(14, 8, 169, 46, { fill: '#c9ccd0', rx: 3 }) + X(98.5, 34, 'exhaust · keep open', { 'font-size': 10, 'text-anchor': 'middle', class: 'mono', fill: '#444' }));
+  g += box('base', 3, 1, 210, 'DX1 · Jetson', false, '#2f3033') + box('base', 4, 1, 200, 'switch rear · 12 V in', false) + box('base', 5, 1, 220, 'coupler backs 1–10', false, '#55585d') + box('base', 6, 1, 230, 'spare', true) + box('base', 7, 1, 230, '', true);
+  s += g;
+  { const ux = PX + 254 - 181, y1 = -(zU('base', 3) - 0.4), y2 = -(zU('base', 0.5) + 3 + 95); s += L(ux, y1, ux, y2, { stroke: '#b9bcc1', 'stroke-width': 2.4 }) + X(ux + 5, (y1 + y2) / 2 + 3.5, 'USB-C to Studio', { 'font-size': 9, class: 'mono', fill: '#b9bcc1' }); }
+  s += ghostRack(TOPR, frame(TOPR, true, true) + box('top', 0, 2, 230, 'NAS · spring', true) + box('top', 2, 2, 230, '', true));
+  const jackX = (n) => PX + 254 - (30 + (n - 1) * 19.6 + 7.3), jz = -zU('base', 5.5);
   const runs = [
-    { n: 1, col: RB.green, from: [PX + 28.5 + 72, -(zOf(2.5) + 3 + 22)] },
-    { n: 2, col: RB.yellow, from: [PX + 60, -(zOf(1.5))] },
-    { n: 3, col: RB.orange, from: [PX + 90, -(zOf(5.2))] },
-    { n: 4, col: RB.red, from: [PX + 190, -(zOf(5.2))] },
+    { n: 1, col: RB.green, from: [PX + 100, -(zU('base', 0.5) + 3 + 22)] },
+    { n: 2, col: RB.yellow, from: [PX + 60, -zU('top', 1)], dash: true },
+    { n: 3, col: RB.orange, from: [PX + 190, -zU('base', 3.2)], dash: true },
+    { n: 4, col: RB.red, from: [-30, -zU('base', 4.22)], dash: true },
   ];
-  runs.forEach((r, i) => { const px = 26 + i * 4.5, jx = jackX(r.n); s += P(`M${f(r.from[0])},${f(r.from[1])} H${f(px)} V${f(jz + 12)} H${f(jx)} V${f(jz + 5)}`, { fill: 'none', stroke: r.col, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-dasharray': r.n === 2 || r.n === 3 ? '6 3' : undefined }); });
-  [5, 6, 7].forEach((n, i) => { const jx = jackX(n); s += P(`M${f(jx)},${f(jz - 6)} V${f(-zOf(9.6) + i * 5)} H${f(-30)}`, { fill: 'none', stroke: RB.purple, 'stroke-width': 3, 'stroke-linejoin': 'round' }); });
-  s += X(-34, -zOf(9.6) - 6, 'to laptop dock', { 'font-size': 11, 'text-anchor': 'end', class: 'mono', fill: 'currentColor' });
-  // power down the right rear post
-  [[2.5 + 1, 'Studio'], [5.5, 'Jetson'], [7.5, 'switch'], [5.3, 'Opal'], [1.5, 'NAS']].forEach(([u], i) => { const px = 255 - i * 4; s += P(`M${f(PX + 200)},${f(-zOf(u))} H${f(px)} V${f(-zOf(0.25))} V${f(30 + i * 3)}`, { fill: 'none', stroke: '#111', 'stroke-width': 2.6, 'stroke-linejoin': 'round', opacity: i === 1 || i === 4 ? 0.45 : 1 }); });
+  runs.forEach((r, i) => { const px = 26 + i * 4.5, jx = jackX(r.n), yy = r.n === 2 ? jz - 12 : jz + 12; s += P(`M${f(r.from[0])},${f(r.from[1])} H${f(px)} V${f(yy)} H${f(jx)} V${f(r.n === 2 ? jz - 5 : jz + 5)}`, { fill: 'none', stroke: r.col, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-dasharray': r.dash ? '6 3' : undefined }); });
+  [5, 6, 7].forEach((n, i) => { const jx = jackX(n); s += P(`M${f(jx)},${f(jz + 6)} V${f(-zU('base', 4.8) - i * 4)} H${f(-30)}`, { fill: 'none', stroke: RB.purple, 'stroke-width': 3, 'stroke-linejoin': 'round' }); });
+  s += X(-34, -zU('base', 4.22) + 4, 'uplink · later', { 'font-size': 11, 'text-anchor': 'end', class: 'mono', fill: 'currentColor' });
+  s += X(-34, -zU('base', 4.8) - 12, 'to laptop dock', { 'font-size': 11, 'text-anchor': 'end', class: 'mono', fill: 'currentColor' });
+  [[zU('base', 1.5), 1], [zU('base', 3.5), 0.45], [zU('base', 4.5), 1], [zU('base', 3.3), 1], [zU('top', 1), 0.45]].forEach(([z, op], i) => { const px = 255 - i * 4; s += P(`M${f(PX + 200)},${f(-z)} H${f(px)} V${f(-zU('base', 0.25))} V${f(30 + i * 3)}`, { fill: 'none', stroke: '#111', 'stroke-width': 2.6, 'stroke-linejoin': 'round', opacity: op }); });
   s += X(RW + 8, 48, 'power → UPS below', { 'font-size': 11, class: 'mono', fill: 'currentColor' });
-  s += X(RW / 2, -HH - 18, 'seen from behind · jack 1 is on the right', { 'font-size': 11, 'text-anchor': 'middle', class: 'mono', fill: 'currentColor' });
-  return `<svg viewBox="-150 ${-HH - 36} ${RW + 270} ${HH + 100}" role="img" aria-label="Rear wiring of the rack" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  s += X(RW / 2, -TOTAL_H - 18, 'seen from behind · jack 1 is on the right', { 'font-size': 11, 'text-anchor': 'middle', class: 'mono', fill: 'currentColor' });
+  return `<svg viewBox="-150 ${-TOTAL_H - 36} ${RW + 270} ${TOTAL_H + 100}" role="img" aria-label="Rear wiring of the stacked racks" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }
 
 // ---------- desk plan (inches; origin = window corner, x along back wall, y into the room) ----------
@@ -211,8 +235,9 @@ function dock() {
 function network() {
   const node = (x, y, w, t, sub, fill, dashed) => R(x, y, w, 34, { fill, stroke: '#111', 'stroke-width': 1, 'stroke-dasharray': dashed ? '5 3' : undefined }) + X(x + 8, y + 15, t, { 'font-size': 12, class: 'mono b', fill: '#111' }) + X(x + 8, y + 28, sub, { 'font-size': 10, class: 'mono', fill: '#333' });
   let s = '';
-  s += node(0, 20, 150, 'router', 'other room', '#f7f7f5') + node(205, 20, 150, 'Opal bridge', 'U5 · repeater', RB.red) + node(410, 20, 150, 'switch', 'U7 · 8 × 2.5G', '#c8c4bf');
-  s += [10, 18, 26].map((r) => P(`M${f(165 - r * 0.2)},${f(37 - r * 0.55)} a ${r} ${r} 0 0 1 0,${f(r * 1.1)}`, { fill: 'none', stroke: RB.red, 'stroke-width': 1.5 })).join('') + L(355, 37, 410, 37, { stroke: RB.red, 'stroke-width': 3 });
+  s += node(0, 20, 150, 'router', 'other room', '#f7f7f5') + node(410, 20, 150, 'switch', `${uNo('switch')} · 8 × 2.5G`, '#c8c4bf');
+  s += L(150, 37, 410, 37, { stroke: RB.red, 'stroke-width': 3, 'stroke-dasharray': '7 4' }) + X(280, 29, 'cable run · later', { 'font-size': 11, 'text-anchor': 'middle', class: 'mono', fill: 'currentColor' });
+  s += [8, 15, 22].map((r) => P(`M${f(75 - r * 0.78)},${f(64 + r * 0.62)} a ${r} ${r} 0 0 0 ${f(r * 1.56)},0`, { fill: 'none', stroke: RB.green, 'stroke-width': 1.5 })).join('');
   const leaves = D.PORTS.slice(0, 8).filter((p) => p.port !== 'P4');
   leaves.forEach((p, i) => {
     const y = 90 + i * 40, x = 410;
@@ -220,14 +245,19 @@ function network() {
     const short = p.to.replace(/ \(.*\)|, .*$/, '');
     s += R(520, y, 40, 34, { fill: RB[p.colour], stroke: '#111' }) + X(540, y + 21, p.port, { 'font-size': 11, 'text-anchor': 'middle', class: 'mono b', fill: p.colour === 'purple' ? '#f7f7f5' : '#111' }) + X(572, y + 21, short, { 'font-size': 12, class: 'mono', fill: 'currentColor' });
   });
-  s += X(0, 100, 'tailscale runs on every node', { 'font-size': 12, class: 'mono', fill: 'currentColor' }) + X(0, 118, 'over this LAN; nothing is', { 'font-size': 12, class: 'mono', fill: 'currentColor' }) + X(0, 136, 'exposed to the internet', { 'font-size': 12, class: 'mono', fill: 'currentColor' });
-  return `<svg viewBox="-4 10 820 370" role="img" aria-label="Network: router to bridge to switch to every node" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  ['internet now: the Studio uses', 'its own Wi-Fi 7 to the router', '(634 Mbps down, measured).', 'The switch is rack-only until', 'the cable run lands.', '', 'tailscale runs on every node;', 'nothing is exposed to the', 'internet'].forEach((t, i) => { s += X(0, 108 + i * 18, t, { 'font-size': 12, class: 'mono', fill: 'currentColor' }); });
+  return `<svg viewBox="-4 10 820 370" role="img" aria-label="Network: the Studio reaches the router over its own Wi-Fi; the switch links every node and gets a house cable later" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }
 
 // ---------- page ----------
 const money = (lo, hi) => (lo === hi ? `$${lo}` : `$${lo}–${hi}`);
 const srcTag = (s) => `<span class="tag t-${s}">${s}</span>`;
-const unitRows = D.UNITS.slice().reverse().map((u, i) => `<li><span class="n n-${u.src}">${i + 1}</span><div><b>${esc(u.name)}</b> <span class="u">U${f(u.u0 + 1)}–${f(u.u0 + u.h)}</span> ${srcTag(u.src)}<br><span class="cap">${esc(u.note)}</span></div></li>`).join('');
+const uNo = (k) => uRange(D.UNITS.find((u) => u.key === k)).split(' ').pop();
+const uRange = (u) => { const a = Math.floor(u.u0) + 1, b = Math.ceil(u.u0 + u.h); return `${RK[u.rack].short} U${a === b ? a : `${a}–${b}`}`; };
+const rackHead = (r) => `<li class="split"><span></span><b>${r.short} ${r.nU}U · ${r.phase === 'now' ? 'now' : 'spring, stacked on top'}</b></li>`;
+const unitRows = ORDERED.map((u, i) => `${!i || ORDERED[i - 1].rack !== u.rack ? rackHead(RK[u.rack]) : ''}<li><span class="n n-${u.src}">${i + 1}</span><div><b>${esc(u.name)}</b> <span class="u">${uRange(u)}</span> ${srcTag(u.src)}<br><span class="cap">${esc(u.note)}</span></div></li>`).join('');
+const depth = [['9U desktop racks (Tecmojo class)', 200, 'bad'], ['Mac Studio + rear cable bends', 245, 'need'], ['T1 Plus and T0 Plus', 260, 'ok']];
+const depthRows = depth.map(([l, mm, c]) => `<div class="drow"><span>${esc(l)}</span><span class="dbar"><i class="d-${c}" style="width:${f(mm / 280 * 100)}%"></i></span><b class="nw">${mm} mm</b></div>`).join('');
 const bomRows = (rows) => rows.map((b) => `<tr><td data-l="item">${b.url ? `<a href="${esc(b.url)}">${esc(b.item)}</a>` : esc(b.item)}${b.note ? `<span class="cap"> · ${esc(b.note)}</span>` : ''}</td><td data-l="qty" class="num">${b.qty}</td><td data-l="price" class="num nw">${money(b.lo, b.hi)}</td><td data-l="status">${b.status}</td></tr>`).join('');
 const printRows = D.PRINTS.map((p) => `<tr><td data-l="part">${p.url ? `<a href="${esc(p.url)}">${esc(p.part)}</a>` : esc(p.part)}${p.phase === 'later' ? ' <span class="tag t-later">later</span>' : ''}<span class="cap"> · ${esc(p.source)}</span></td><td data-l="material">${esc(p.mat)}</td><td data-l="grams" class="num">${p.g}</td><td data-l="hours" class="num">${p.hr}</td><td data-l="bed">${esc(p.bed)}</td></tr>`).join('');
 const portRows = D.PORTS.map((p) => `<tr><td data-l="port" class="nw"><span class="sw" style="background:${RB[p.colour]}"></span>${p.port}</td><td data-l="goes to">${esc(p.to)}</td><td data-l="rear run">${esc(p.rear)}</td></tr>`).join('');
@@ -240,7 +270,7 @@ const html = `<title>Clarissa Build</title>
 <style>
 /* VOICE work: a build sheet for one homelab, in Clarissa's own Quadra Darling look
    IDEA a System 7 window stack pinned above the bench, like the rack's own window panel
-   PICTURE the 12U rack front, drawn to the millimetre with the kit's panel art
+   PICTURE the stacked rack front (8U now, 4U later), drawn to the millimetre with the kit's panel art
    COLOUR platinum ground, paper windows, ink; rainbow only as six-part fills (blue = buy, orange = print)
    TYPE Anton display + JetBrains Mono
    LAYOUT laptop: rack drawing left, unit list + figures right; phone: title, rack, list */
@@ -274,6 +304,11 @@ ol.units li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;paddi
 .u{font-size:13px;color:var(--mute);white-space:nowrap}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:0 6px;border:1px solid #111;color:#111;border-radius:2px;text-transform:uppercase;letter-spacing:.04em}
 .t-buy{background:#009ddc}.t-print{background:#f5821f}.t-later{background:#c8c4bf}
+.grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.drow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.dbar{height:14px;border:1px solid var(--ink);background:var(--plat)}.dbar i{display:block;height:100%}
+.d-bad{background:#e03a3e}.d-need{background:#fdb827}.d-ok{background:#61bb46}
+li.split{border-top:1px solid var(--ink)!important;padding-top:10px!important}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 .draw{overflow-x:auto;color:var(--ink)}.draw svg{display:block;width:100%;height:auto;min-width:520px}
 .draw.sm svg{min-width:0;max-height:520px}
@@ -287,27 +322,32 @@ a{color:var(--ink);text-decoration-color:#009ddc;text-decoration-thickness:2px;t
 .scroll{overflow-x:auto}
 ol.steps{margin:0;padding-left:22px}ol.steps li{margin:6px 0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.rackbox svg{max-height:640px;margin:0 auto}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px dashed var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack tfoot td::before{content:""}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.grow{grid-template-columns:minmax(0,1fr)}.rackbox svg{max-height:640px;margin:0 auto}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.drow{grid-template-columns:minmax(0,1fr) auto}.dbar{grid-column:1/-1;grid-row:2}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px dashed var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack tfoot td::before{content:""}}
 </style>
 <div class="wrap">
 <h1>Clarissa build</h1>
-<p class="lede">Every always-on node in one 12U rack on the right end of the L-desk, right above the UPS. The laptops stand in a printed dock in the window corner. About ${money(T.nowLo, T.nowHi)} to buy now, plus ${G.g} g of library prints.</p>
+<p class="lede">Every always-on node in an 8U rack on the right end of the L-desk, right above the UPS, with a 4U rack stacked on top when the NAS arrives. The laptops stand in a printed dock in the window corner. About ${money(T.nowLo, T.nowHi)} to buy now, plus ${G.g} g of library prints.</p>
 <div class="bandrow"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <div class="hero">
-  <div class="win"><div class="bar"><i></i><b>Front · 12U DeskPi T2</b></div><div class="pane rackbox">${rackFront()}</div></div>
+  <div class="win"><div class="bar"><i></i><b>Front · T1 Plus 8U + T0 Plus 4U</b></div><div class="pane rackbox">${rackFront()}</div></div>
   <div>
     <div class="figs">
       <div><b>${money(T.nowLo, T.nowHi)}</b><span class="cap">to buy now</span></div>
       <div><b>${G.g} g</b><span class="cap">to print now · about ${Math.round(G.hr)} h</span></div>
-      <div><b>${money(T.laterLo, T.laterHi)}</b><span class="cap">later: NAS + Jetson</span></div>
+      <div><b>${money(T.laterLo, T.laterHi)}</b><span class="cap">later: NAS, Jetson, fast storage</span></div>
       <div><b>${peakW} W</b><span class="cap">peak on battery, of 880 W</span></div>
     </div>
     <div class="win"><div class="bar"><i></i><b>Rack units, top down</b></div><div class="pane"><ol class="units">${unitRows}</ol>
     <div class="legend"><span>${srcTag('buy')} bought</span><span>${srcTag('print')} library print</span><span>${srcTag('later')} slot kept for later</span></div></div></div>
   </div>
 </div>
+
+<div class="win"><div class="bar"><i></i><b>Why 8U + 4U, not 9U</b></div><div class="pane grow">
+  <div><h2>Depth decides it</h2>${depthRows}<p class="cap">The 9U desktop racks on sale are about 200 mm deep. The Studio alone is 197 mm, before its power and Ethernet plugs bend out the back. The only deeper 9U racks found are wall cabinets. Even a deep 9U would be full on day one: this layout needs 12U.</p></div>
+  <div><h2>Grow upward</h2><ol class="steps"><li><b>Now:</b> T1 Plus 8U, ${BASE.hf + HANDLE} mm tall with its handle, one spare 1U.</li><li><b>Spring:</b> a T0 Plus 4U seats on top for the NAS and the window panel, about ${TOTAL_H} mm overall (the T0 Plus height is an estimate). DeskPi recommends this pairing over stacking two big racks.</li><li><b>Side by side:</b> ruled out here. The monitor is 2.3 in to the left, and the black return to the right sits 21 mm higher, so a second rack would straddle a step and eat the bench.</li></ol></div>
+</div></div>
 
 <div class="win"><div class="bar"><i></i><b>Desk plan</b></div><div class="pane"><div class="draw">${deskPlan()}</div>
 <p class="cap">The rack sits on the right end of the long leg, 40 mm off the wall, directly above the UPS on the CPU shelf. Every power cord is under 1 m, and they drop behind the desk edge with no drilling. The window corner was dead space; it now holds the laptop dock. Three flat cables run to it along printed clips under the desk.</p></div></div>
@@ -320,7 +360,7 @@ ol.steps{margin:0;padding-left:22px}ol.steps li{margin:6px 0}
 </div>
 
 <div class="win"><div class="bar"><i></i><b>Network</b></div><div class="pane"><div class="draw">${network()}</div>
-<p class="cap">The router is in another room, so the Opal joins the house Wi-Fi in repeater mode and hands the rack a wired uplink. The Studio moves from Wi-Fi to en0, so it rejoins the network reliably after an unattended reboot. When a cable run or MoCA becomes possible, it replaces the Opal on port P4 and nothing else changes.</p></div></div>
+<p class="cap">The router is in another room. A cheap Wi-Fi bridge would be slower than the Studio\'s own Wi-Fi 7 link (634 Mbps down, measured 2026-12-08), so there is none: the Studio stays on Wi-Fi for internet and the switch only links the rack. When a cable run or MoCA becomes possible, it plugs into port P4, the Studio moves to Ethernet and nothing else changes.</p></div></div>
 
 <div class="two">
   <div class="win"><div class="bar"><i></i><b>Port map</b></div><div class="pane scroll"><table class="stack"><thead><tr><th>Port</th><th>Goes to</th><th>Rear run</th></tr></thead><tbody>${portRows}</tbody></table></div></div>
@@ -348,13 +388,13 @@ const md = `# Clarissa hardware plan
 
 Generated from \`hardware/data.js\` by \`node hardware/build.js\`; edit the data, not this file. Prices checked ${D.CHECKED}.
 
-**Summary:** a 12U DeskPi RackMate T2 on the right end of the L-desk, directly above the CP1350PFCLCD UPS on the CPU shelf, holds every always-on node. The laptops (Intel MBP headless, Dell, Air later) stand in a printed 3-slot dock in the window corner. Buy now about ${money(T.nowLo, T.nowHi)}; print about ${G.g} g (${Math.round(G.hr)} h) at the library; later about ${money(T.laterLo, T.laterHi)} (NAS + Jetson).
+**Summary:** an 8U DeskPi RackMate T1 Plus on the right end of the L-desk, directly above the CP1350PFCLCD UPS on the CPU shelf, holds every always-on node; a 4U T0 Plus stacks on top when the NAS arrives (about ${TOTAL_H} mm overall, T0 Plus height estimated). A 9U rack was ruled out: desktop 9U racks are about 200 mm deep, too shallow for the 197 mm Studio plus its rear cables. The laptops (Intel MBP headless, Dell, Air later) stand in a printed 3-slot dock in the window corner. Buy now about ${money(T.nowLo, T.nowHi)}; print about ${G.g} g (${Math.round(G.hr)} h) at the library; later about ${money(T.laterLo, T.laterHi)} (NAS + Jetson).
 
 ## Rack units (top down)
 
-${mdRow(['U', 'Unit', 'Source', 'Note'])}
+${mdRow(['Rack · U', 'Unit', 'Source', 'Note'])}
 ${mdRow(['---', '---', '---', '---'])}
-${D.UNITS.slice().reverse().map((u) => mdRow([`${f(u.u0 + 1)}–${f(u.u0 + u.h)}`, u.name, u.src, u.note])).join('\n')}
+${ORDERED.map((u) => mdRow([uRange(u), u.name, u.src, u.note])).join('\n')}
 
 ## Port map
 
@@ -402,4 +442,4 @@ ${D.STEPS.map((s, i) => `${i + 1}. ${s}`).join('\n')}
 `;
 fs.writeFileSync(path.join(__dirname, '..', 'docs', 'hardware-plan.md'), md);
 
-console.log(`ok · 12U · now ${money(T.nowLo, T.nowHi)} · later ${money(T.laterLo, T.laterHi)} · prints ${G.g} g / ${G.hr} h · peak ${peakW} W`);
+console.log(`ok · ${D.RACKS.map((r) => r.short + ' ' + r.nU + 'U').join(' + ')} · ${TOTAL_H} mm · now ${money(T.nowLo, T.nowHi)} · later ${money(T.laterLo, T.laterHi)} · prints ${G.g} g / ${G.hr} h · peak ${peakW} W`);
