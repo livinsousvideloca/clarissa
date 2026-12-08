@@ -4,8 +4,8 @@ Every 3D-printed part of the Clarissa build. Grams, hours and materials are kept
 
 ## What gets printed and what gets bought
 
-- **Bought:** the rack frame and the Studio's 0.5U heavy-duty shelf, because they carry the load. So are the switch, the bridge, cables, keystone couplers and M6 cage nuts.
-- **Printed:** blank and art panels, the keystone patch panel, device mounts for the switch and for the bridge + Jetson, the pass-through panel, D-rings, the laptop dock, cable label tabs and under-desk clips.
+- **Bought:** the rack frame and the Studio's 0.5U heavy-duty shelf, because they carry the load. So are the switch, cables, keystone couplers and M6 cage nuts.
+- **Printed:** blank and art panels, the keystone patch panel, device mounts for the switch and for the DAC + Jetson shelf, the pass-through panel, D-rings, the laptop dock, cable label tabs and under-desk clips.
 
 ## Library printers
 
@@ -19,7 +19,7 @@ Every 3D-printed part of the Clarissa build. Grams, hours and materials are kept
 |---|---|---|
 | 1U / 2U blank panels (nameplate, window, doodle) | [MakerWorld: Server/Network Rack, 10 inch](https://makerworld.com/en/models/1071483-server-network-rack-10-inch) | Solid blanks; the kit vinyl or a two-colour print goes on top |
 | Keystone patch panel, 1U, 10 ports | [Printables: 10-inch keystone patch panel](https://www.printables.com/model/1088263-10-inch-keystone-patchpanel-x10-ports) | Has a reinforced v1.1; print without supports |
-| Switch mount, bridge + Jetson shelf | [MakerWorld: fully parametric device rack mount](https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount) | Enter each device's measured size |
+| Switch mount, DAC + Jetson shelf | [MakerWorld: fully parametric device rack mount](https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount) | Enter each device's measured size |
 | Parametric keystone panel (alternative) | [MakerWorld: parametric keystone patch panel](https://makerworld.com/en/models/3150622) | 10" or 19", any number of U |
 
 Licences vary by listing and were not checked. Read each page before printing or sharing.

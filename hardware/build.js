@@ -69,13 +69,13 @@ const FRONT = {
   edge: (hp) => {
     const b = hp - 3;
     let s = ears(hp) + R(21, b, 212, 3, { fill: HW.plat, stroke: HW.ink, 'stroke-width': 0.3 });
+    s += R(25, b - 35, 103, 35, { fill: 'none', stroke: '#808080', 'stroke-width': 0.8, 'stroke-dasharray': '4 2.5' }) + X(76.5, b - 15, 'Jetson · May', { 'font-size': 7, 'text-anchor': 'middle', class: 'mono', fill: '#808080' });
     // Topping DX1 II, 100 × 32 mm face: jacks left, knob right
-    s += R(36, b - 32, 100, 32, { fill: '#232427', stroke: HW.ink, 'stroke-width': 0.5, rx: 3 });
-    s += C(48, b - 12, 2.6, { fill: '#0c0c0d', stroke: '#8a8d92', 'stroke-width': 0.6 }) + C(60, b - 12, 3.2, { fill: '#0c0c0d', stroke: '#8a8d92', 'stroke-width': 0.6 }) + C(72, b - 12, 2.6, { fill: '#0c0c0d', stroke: '#8a8d92', 'stroke-width': 0.6 });
-    s += C(92, b - 12, 1, { fill: RB.blue });
-    s += X(56, b - 22, 'DX1 II', { 'font-size': 5, 'text-anchor': 'middle', class: 'mono', fill: '#b9bcc1' });
-    s += C(119, b - 16, 11, { fill: '#3a3c40', stroke: '#8a8d92', 'stroke-width': 0.8 }) + L(119, b - 25, 119, b - 20, { stroke: '#e8e8e8', 'stroke-width': 1 });
-    s += R(152, b - 25, 68, 25, { fill: '#f0eee9', stroke: HW.ink, 'stroke-width': 0.5, rx: 3 }) + C(160, b - 8, 1, { fill: RB.green }) + C(165, b - 8, 1, { fill: '#9fd0f8' }) + X(190, b - 12, 'Opal', { 'font-size': 6, 'text-anchor': 'middle', class: 'mono', fill: HW.ink });
+    const dx = 131, jack = { fill: '#0c0c0d', stroke: '#8a8d92', 'stroke-width': 0.6 };
+    s += R(dx, b - 32, 100, 32, { fill: '#232427', stroke: HW.ink, 'stroke-width': 0.5, rx: 3 });
+    s += C(dx + 12, b - 12, 2.6, jack) + C(dx + 24, b - 12, 3.2, jack) + C(dx + 36, b - 12, 2.6, jack) + C(dx + 56, b - 12, 1, { fill: RB.blue });
+    s += X(dx + 20, b - 22, 'DX1 II', { 'font-size': 5, 'text-anchor': 'middle', class: 'mono', fill: '#b9bcc1' });
+    s += C(dx + 83, b - 16, 11, { fill: '#3a3c40', stroke: '#8a8d92', 'stroke-width': 0.8 }) + L(dx + 83, b - 25, dx + 83, b - 20, { stroke: '#e8e8e8', 'stroke-width': 1 });
     return s;
   },
   doodle: (hp) => R(0, 0, 254, hp, { fill: HW.housing }) + R(0, 0, 16, hp, { fill: 'url(#chkd)' }) + R(238, 0, 16, hp, { fill: 'url(#chkd)' }) + star(36, 14, 6, HW.yel) + sparkle(58, 13, 4.5, HW.cyan) + squiggle(28, 32, 34, HW.pink) + bolt(80, 5, 0.85) + C(108, 12, 2.6, { fill: 'none', stroke: HW.lime, 'stroke-width': 1.2 }) + squiggle(112, 20, 40, HW.cyan) + star(160, 22, 8.5, HW.pink) + sparkle(186, 12, 3.6, HW.yel) + squiggle(176, 34, 30, HW.lime) + star(215, 26, 5.5, HW.cyan) + C(200, 36, 1.6, { fill: HW.cyan }),
@@ -153,19 +153,20 @@ function rackRear() {
   let g = frame(BASE, true, false);
   g += R(PX, -(zU('base', 0.5) - 0.4), 254, 0.5 * U - 0.8, { fill: HW.plat });
   g += Gt(PX + 28.5, -(zU('base', 0.5) + 3 + 95), R(0, 0, 197, 87, { fill: HW.alu, stroke: HW.aluD, 'stroke-width': 0.7, rx: 7 }) + R(14, 8, 169, 46, { fill: '#c9ccd0', rx: 3 }) + X(98.5, 34, 'exhaust · keep open', { 'font-size': 10, 'text-anchor': 'middle', class: 'mono', fill: '#444' }));
-  g += box('base', 3, 1, 210, 'Opal · DX1', false, '#2f3033') + box('base', 4, 1, 200, 'switch rear · 12 V in', false) + box('base', 5, 1, 220, 'coupler backs 1–10', false, '#55585d') + box('base', 6, 1, 230, 'spare', true) + box('base', 7, 1, 230, '', true);
+  g += box('base', 3, 1, 210, 'DX1 · Jetson', false, '#2f3033') + box('base', 4, 1, 200, 'switch rear · 12 V in', false) + box('base', 5, 1, 220, 'coupler backs 1–10', false, '#55585d') + box('base', 6, 1, 230, 'spare', true) + box('base', 7, 1, 230, '', true);
   s += g;
-  { const ux = PX + 254 - 86, y1 = -(zU('base', 3) - 0.4), y2 = -(zU('base', 0.5) + 3 + 95); s += L(ux, y1, ux, y2, { stroke: '#b9bcc1', 'stroke-width': 2.4 }) + X(ux - 5, (y1 + y2) / 2 + 3.5, 'USB-C to Studio', { 'font-size': 9, 'text-anchor': 'end', class: 'mono', fill: '#b9bcc1' }); }
+  { const ux = PX + 254 - 181, y1 = -(zU('base', 3) - 0.4), y2 = -(zU('base', 0.5) + 3 + 95); s += L(ux, y1, ux, y2, { stroke: '#b9bcc1', 'stroke-width': 2.4 }) + X(ux + 5, (y1 + y2) / 2 + 3.5, 'USB-C to Studio', { 'font-size': 9, class: 'mono', fill: '#b9bcc1' }); }
   s += ghostRack(TOPR, frame(TOPR, true, true) + box('top', 0, 2, 230, 'NAS · spring', true) + box('top', 2, 2, 230, '', true));
   const jackX = (n) => PX + 254 - (30 + (n - 1) * 19.6 + 7.3), jz = -zU('base', 5.5);
   const runs = [
     { n: 1, col: RB.green, from: [PX + 100, -(zU('base', 0.5) + 3 + 22)] },
     { n: 2, col: RB.yellow, from: [PX + 60, -zU('top', 1)], dash: true },
-    { n: 3, col: RB.orange, from: [PX + 90, -zU('base', 3.2)], dash: true },
-    { n: 4, col: RB.red, from: [PX + 190, -zU('base', 3.2)] },
+    { n: 3, col: RB.orange, from: [PX + 190, -zU('base', 3.2)], dash: true },
+    { n: 4, col: RB.red, from: [-30, -zU('base', 4.22)], dash: true },
   ];
   runs.forEach((r, i) => { const px = 26 + i * 4.5, jx = jackX(r.n), yy = r.n === 2 ? jz - 12 : jz + 12; s += P(`M${f(r.from[0])},${f(r.from[1])} H${f(px)} V${f(yy)} H${f(jx)} V${f(r.n === 2 ? jz - 5 : jz + 5)}`, { fill: 'none', stroke: r.col, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-dasharray': r.dash ? '6 3' : undefined }); });
   [5, 6, 7].forEach((n, i) => { const jx = jackX(n); s += P(`M${f(jx)},${f(jz + 6)} V${f(-zU('base', 4.8) - i * 4)} H${f(-30)}`, { fill: 'none', stroke: RB.purple, 'stroke-width': 3, 'stroke-linejoin': 'round' }); });
+  s += X(-34, -zU('base', 4.22) + 4, 'uplink · later', { 'font-size': 11, 'text-anchor': 'end', class: 'mono', fill: 'currentColor' });
   s += X(-34, -zU('base', 4.8) - 12, 'to laptop dock', { 'font-size': 11, 'text-anchor': 'end', class: 'mono', fill: 'currentColor' });
   [[zU('base', 1.5), 1], [zU('base', 3.5), 0.45], [zU('base', 4.5), 1], [zU('base', 3.3), 1], [zU('top', 1), 0.45]].forEach(([z, op], i) => { const px = 255 - i * 4; s += P(`M${f(PX + 200)},${f(-z)} H${f(px)} V${f(-zU('base', 0.25))} V${f(30 + i * 3)}`, { fill: 'none', stroke: '#111', 'stroke-width': 2.6, 'stroke-linejoin': 'round', opacity: op }); });
   s += X(RW + 8, 48, 'power → UPS below', { 'font-size': 11, class: 'mono', fill: 'currentColor' });
@@ -234,8 +235,9 @@ function dock() {
 function network() {
   const node = (x, y, w, t, sub, fill, dashed) => R(x, y, w, 34, { fill, stroke: '#111', 'stroke-width': 1, 'stroke-dasharray': dashed ? '5 3' : undefined }) + X(x + 8, y + 15, t, { 'font-size': 12, class: 'mono b', fill: '#111' }) + X(x + 8, y + 28, sub, { 'font-size': 10, class: 'mono', fill: '#333' });
   let s = '';
-  s += node(0, 20, 150, 'router', 'other room', '#f7f7f5') + node(205, 20, 150, 'Opal bridge', `${uNo('edge')} · repeater`, RB.red) + node(410, 20, 150, 'switch', `${uNo('switch')} · 8 × 2.5G`, '#c8c4bf');
-  s += [10, 18, 26].map((r) => P(`M${f(165 - r * 0.2)},${f(37 - r * 0.55)} a ${r} ${r} 0 0 1 0,${f(r * 1.1)}`, { fill: 'none', stroke: RB.red, 'stroke-width': 1.5 })).join('') + L(355, 37, 410, 37, { stroke: RB.red, 'stroke-width': 3 });
+  s += node(0, 20, 150, 'router', 'other room', '#f7f7f5') + node(410, 20, 150, 'switch', `${uNo('switch')} · 8 × 2.5G`, '#c8c4bf');
+  s += L(150, 37, 410, 37, { stroke: RB.red, 'stroke-width': 3, 'stroke-dasharray': '7 4' }) + X(280, 29, 'cable run · later', { 'font-size': 11, 'text-anchor': 'middle', class: 'mono', fill: 'currentColor' });
+  s += [8, 15, 22].map((r) => P(`M${f(75 - r * 0.78)},${f(64 + r * 0.62)} a ${r} ${r} 0 0 0 ${f(r * 1.56)},0`, { fill: 'none', stroke: RB.green, 'stroke-width': 1.5 })).join('');
   const leaves = D.PORTS.slice(0, 8).filter((p) => p.port !== 'P4');
   leaves.forEach((p, i) => {
     const y = 90 + i * 40, x = 410;
@@ -243,8 +245,8 @@ function network() {
     const short = p.to.replace(/ \(.*\)|, .*$/, '');
     s += R(520, y, 40, 34, { fill: RB[p.colour], stroke: '#111' }) + X(540, y + 21, p.port, { 'font-size': 11, 'text-anchor': 'middle', class: 'mono b', fill: p.colour === 'purple' ? '#f7f7f5' : '#111' }) + X(572, y + 21, short, { 'font-size': 12, class: 'mono', fill: 'currentColor' });
   });
-  s += X(0, 100, 'tailscale runs on every node', { 'font-size': 12, class: 'mono', fill: 'currentColor' }) + X(0, 118, 'over this LAN; nothing is', { 'font-size': 12, class: 'mono', fill: 'currentColor' }) + X(0, 136, 'exposed to the internet', { 'font-size': 12, class: 'mono', fill: 'currentColor' });
-  return `<svg viewBox="-4 10 820 370" role="img" aria-label="Network: router to bridge to switch to every node" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  ['internet now: the Studio uses', 'its own Wi-Fi 7 to the router', '(634 Mbps down, measured).', 'The switch is rack-only until', 'the cable run lands.', '', 'tailscale runs on every node;', 'nothing is exposed to the', 'internet'].forEach((t, i) => { s += X(0, 108 + i * 18, t, { 'font-size': 12, class: 'mono', fill: 'currentColor' }); });
+  return `<svg viewBox="-4 10 820 370" role="img" aria-label="Network: the Studio reaches the router over its own Wi-Fi; the switch links every node and gets a house cable later" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }
 
 // ---------- page ----------
@@ -358,7 +360,7 @@ ol.steps{margin:0;padding-left:22px}ol.steps li{margin:6px 0}
 </div>
 
 <div class="win"><div class="bar"><i></i><b>Network</b></div><div class="pane"><div class="draw">${network()}</div>
-<p class="cap">The router is in another room, so the Opal joins the house Wi-Fi in repeater mode and hands the rack a wired uplink. The Studio moves from Wi-Fi to en0, so it rejoins the network reliably after an unattended reboot. When a cable run or MoCA becomes possible, it replaces the Opal on port P4 and nothing else changes.</p></div></div>
+<p class="cap">The router is in another room. A cheap Wi-Fi bridge would be slower than the Studio\'s own Wi-Fi 7 link (634 Mbps down, measured 2026-12-08), so there is none: the Studio stays on Wi-Fi for internet and the switch only links the rack. When a cable run or MoCA becomes possible, it plugs into port P4, the Studio moves to Ethernet and nothing else changes.</p></div></div>
 
 <div class="two">
   <div class="win"><div class="bar"><i></i><b>Port map</b></div><div class="pane scroll"><table class="stack"><thead><tr><th>Port</th><th>Goes to</th><th>Rear run</th></tr></thead><tbody>${portRows}</tbody></table></div></div>
