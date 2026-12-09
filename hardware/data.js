@@ -18,7 +18,7 @@ const UNITS = [
   { rack: 'base', key: 'pass', u0: 0, h: 0.5, name: 'Pass-through panel', src: 'print', note: 'Power cords from the UPS enter here' },
   { rack: 'base', key: 'studio', u0: 0.5, h: 2.5, name: 'Mac Studio on 0.5U heavy-duty shelf', src: 'buy', note: 'Bought shelf: 25 kg rating; intake underneath, exhaust out the back' },
   { rack: 'base', key: 'edge', u0: 3, h: 1, name: 'DAC + Jetson shelf', src: 'print', note: 'Topping DX1 II on the right now; the Jetson Orin Nano Super takes the left half in May' },
-  { rack: 'base', key: 'switch', u0: 4, h: 1, name: '2.5G switch on a printed mount', src: 'buy', note: '8 × 2.5G + 1 × 10G SFP+' },
+  { rack: 'base', key: 'switch', u0: 4, h: 1, name: '2.5G switch on a printed mount', src: 'buy', note: 'TP-Link TL-SG108S-M2: 8 × 2.5G, fanless, 158 mm wide' },
   { rack: 'base', key: 'patch', u0: 5, h: 1, name: 'Keystone patch panel', src: 'print', note: 'Device runs land at the back; 0.15 m rainbow patches to the switch at the front' },
   { rack: 'base', key: 'doodle', u0: 6, h: 1, name: 'Spare 1U, doodle blank', src: 'print', note: 'The one free slot until the top rack arrives' },
   { rack: 'base', key: 'name', u0: 7, h: 1, name: 'CLARISSA nameplate', src: 'print', note: 'Two-colour print, or plain print + kit vinyl' },
@@ -37,7 +37,6 @@ const PORTS = [
   { port: 'P6', to: 'Dell 16 Plus (dock slot 2)', colour: 'purple', rear: '2 m flat + USB-C adapter' },
   { port: 'P7', to: 'MacBook Air dock (from March)', colour: 'purple', rear: '2 m flat to the dock' },
   { port: 'P8', to: 'Bench jack (ArmPi, visitors)', colour: 'blue', rear: 'existing cable' },
-  { port: 'SFP+', to: 'Future 10G link (Studio or NAS)', colour: 'blue', rear: 'needs a module' },
 ];
 
 // UPS outlets (CP1350PFCLCD: 6 battery + 6 surge-only). w = rough peak watts.
@@ -57,7 +56,7 @@ const POWER = [
 const BOM = [
   { phase: 'now', src: 'buy', item: 'DeskPi RackMate T1 Plus, 8U 10" frame, 260 mm deep', qty: 1, lo: 118, hi: 129, status: 'Listed', note: 'About $118 on Amazon late Nov; $109–129 price history', url: 'https://www.newegg.com/52pi-t1-plus-silver-rack-cabinet/p/2BA-01UE-00040' },
   { phase: 'now', src: 'buy', item: '52Pi 0.5U heavy-duty rack shelf (Studio)', qty: 1, lo: 28, hi: 28, status: 'Listed', note: 'Rated 25 kg; listed for RackMate T0/T1, confirm it fits the Plus', url: 'https://www.newegg.com/52pi-0-5u-high-duty-rack-shelf/p/2BA-01UE-00022' },
-  { phase: 'now', src: 'buy', item: 'Unmanaged switch, 8 × 2.5G + 1 × 10G SFP+', qty: 1, lo: 83, hi: 91, status: 'Listed', note: 'YuLinca / Binardat class; body must be ≤ 210 mm wide', url: 'https://www.newegg.com/yulinca-8x2-5g-1x10g-sfp-unmanaged/p/0XP-06PV-001X4' },
+  { phase: 'now', src: 'buy', item: 'TP-Link TL-SG108S-M2, 8 × 2.5G unmanaged switch', qty: 1, lo: 50, hi: 60, status: 'Listed', note: 'About $60 on 2026-11-23, $49.99 low this year. Buy the S model: the TL-SG108-M2 is 226 mm wide and will not fit between the rails', url: 'https://www.tp-link.com/us/products/details/tl-sg108s-m2.html' },
   { phase: 'now', src: 'buy', item: 'Topping DX1 II DAC / headphone amp', qty: 1, lo: 119, hi: 119, status: 'Listed', note: '100 × 100 × 32 mm, USB-C powered; skip if you already have one', url: 'https://linsoul.com/products/topping-dx1-ii' },
   { phase: 'now', src: 'buy', item: 'USB-C to USB-C data cable, 0.5 m', qty: 1, lo: 8, hi: 10, status: 'Estimate', note: 'DX1 rear to a Studio rear port, straight down' },
   { phase: 'now', src: 'buy', item: 'Slim Cat6 patch cables, 0.15 m, rainbow colours', qty: 8, lo: 14, hi: 20, status: 'Estimate', note: 'Front patches: green, yellow, orange, red, 3 purple, blue' },
@@ -83,7 +82,7 @@ const PRINTS = [
   { part: 'AI HOMELAB window, 2U solid blank', mat: 'PLA platinum', g: 90, hr: 5, bed: '256 one-piece / split', source: 'MakerWorld 10" rack kit blank; hangs in the top rack', url: 'https://makerworld.com/en/models/1071483-server-network-rack-10-inch', phase: 'later' },
   { part: 'Doodle blank, 1U', mat: 'PLA black', g: 45, hr: 3, bed: '256 one-piece / split', source: 'MakerWorld 10" rack kit blank', url: 'https://makerworld.com/en/models/1071483-server-network-rack-10-inch', phase: 'now' },
   { part: 'Keystone patch panel, 1U, 10 ports', mat: 'PETG', g: 60, hr: 4, bed: '256', source: 'Printables 10-inch keystone patch panel', url: 'https://www.printables.com/model/1088263-10-inch-keystone-patchpanel-x10-ports', phase: 'now' },
-  { part: 'Switch mount, 1U', mat: 'PETG', g: 70, hr: 4, bed: '256', source: 'MakerWorld parametric device mount', url: 'https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount', phase: 'now' },
+  { part: 'Switch mount, 1U', mat: 'PETG', g: 70, hr: 4, bed: '256', source: 'MakerWorld parametric device mount; enter the switch at 158 × 25 mm', url: 'https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount', phase: 'now' },
   { part: 'DAC + Jetson shelf, 1U', mat: 'PETG', g: 80, hr: 5, bed: '256', source: 'MakerWorld parametric device mount; enter the DX1 front face (100 × 32 mm) so the knob and jacks stay open', url: 'https://makerworld.com/en/models/1488064-fully-parametric-server-network-device-rack-mount', phase: 'now' },
   { part: 'Pass-through panel, 0.5U', mat: 'PETG', g: 25, hr: 1.5, bed: '256 / split', source: 'Blank with a cord slot (custom, not modelled yet)', url: '', phase: 'now' },
   { part: 'Clip-on D-rings ×4', mat: 'PETG', g: 15, hr: 1, bed: 'any', source: 'Custom, not modelled yet', url: '', phase: 'now' },

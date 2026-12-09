@@ -80,13 +80,12 @@ const FRONT = {
   },
   doodle: (hp) => R(0, 0, 254, hp, { fill: HW.housing }) + R(0, 0, 16, hp, { fill: 'url(#chkd)' }) + R(238, 0, 16, hp, { fill: 'url(#chkd)' }) + star(36, 14, 6, HW.yel) + sparkle(58, 13, 4.5, HW.cyan) + squiggle(28, 32, 34, HW.pink) + bolt(80, 5, 0.85) + C(108, 12, 2.6, { fill: 'none', stroke: HW.lime, 'stroke-width': 1.2 }) + squiggle(112, 20, 40, HW.cyan) + star(160, 22, 8.5, HW.pink) + sparkle(186, 12, 3.6, HW.yel) + squiggle(176, 34, 30, HW.lime) + star(215, 26, 5.5, HW.cyan) + C(200, 36, 1.6, { fill: HW.cyan }),
   switch: (hp) => {
-    const x = 27, y = (hp - 27) / 2;
-    let s = R(0, 0, 254, hp, { fill: HW.plat, stroke: HW.ink, 'stroke-width': 0.5 }) + R(x - 1.5, y - 1.5, 203, 30, { fill: HW.platD });
-    s += R(x, y, 200, 27, { fill: '#3d4045', stroke: '#222', 'stroke-width': 0.4, rx: 1 });
+    // TP-Link TL-SG108S-M2: 158 × 25 mm face, centred in the panel
+    const w = 158, x = (254 - w) / 2, y = (hp - 25) / 2;
+    let s = R(0, 0, 254, hp, { fill: HW.plat, stroke: HW.ink, 'stroke-width': 0.5 }) + R(x - 1.5, y - 1.5, w + 3, 28, { fill: HW.platD });
+    s += R(x, y, w, 25, { fill: '#3d4045', stroke: '#222', 'stroke-width': 0.4, rx: 1 });
     D.PORTS.slice(0, 8).forEach((p, i) => { s += rj(x + 6 + i * 16, y + 4, null); });
-    s += R(x + 140, y + 5, 15, 9, { fill: '#555a60' }) + R(x + 141.5, y + 6.5, 12, 6, { fill: HW.port });
-    s += X(x + 147, y + 21, 'SFP+', { 'font-size': 4, 'text-anchor': 'middle', class: 'mono', fill: '#c4c7cb' });
-    s += C(x + 188, y + 7, 1, { fill: RB.green }) + tab(x + 160, y + 15, 'switch');
+    s += C(x + w - 8, y + 7, 1, { fill: RB.green }) + tab(x + w - 30, y + 15, 'switch');
     return s;
   },
   patch: (hp) => {

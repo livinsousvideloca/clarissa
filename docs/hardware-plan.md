@@ -2,7 +2,7 @@
 
 Generated from `hardware/data.js` by `node hardware/build.js`; edit the data, not this file. Prices checked 2026-12-03.
 
-**Summary:** an 8U DeskPi RackMate T1 Plus on the right end of the L-desk, directly above the CP1350PFCLCD UPS on the CPU shelf, holds every always-on node; a 4U T0 Plus stacks on top when the NAS arrives (about 725 mm overall, T0 Plus height estimated). A 9U rack was ruled out: desktop 9U racks are about 200 mm deep, too shallow for the 197 mm Studio plus its rear cables. The laptops (Intel MBP headless, Dell, Air later) stand in a printed 3-slot dock in the window corner. Buy now about $458–534; print about 609 g (40 h) at the library; later about $1278–1690 (NAS + Jetson).
+**Summary:** an 8U DeskPi RackMate T1 Plus on the right end of the L-desk, directly above the CP1350PFCLCD UPS on the CPU shelf, holds every always-on node; a 4U T0 Plus stacks on top when the NAS arrives (about 725 mm overall, T0 Plus height estimated). A 9U rack was ruled out: desktop 9U racks are about 200 mm deep, too shallow for the 197 mm Studio plus its rear cables. The laptops (Intel MBP headless, Dell, Air later) stand in a printed 3-slot dock in the window corner. Buy now about $425–503; print about 609 g (40 h) at the library; later about $1278–1690 (NAS + Jetson).
 
 ## Rack units (top down)
 
@@ -13,7 +13,7 @@ Generated from `hardware/data.js` by `node hardware/build.js`; edit the data, no
 | T1 Plus U8 | CLARISSA nameplate | print | Two-colour print, or plain print + kit vinyl |
 | T1 Plus U7 | Spare 1U, doodle blank | print | The one free slot until the top rack arrives |
 | T1 Plus U6 | Keystone patch panel | print | Device runs land at the back; 0.15 m rainbow patches to the switch at the front |
-| T1 Plus U5 | 2.5G switch on a printed mount | buy | 8 × 2.5G + 1 × 10G SFP+ |
+| T1 Plus U5 | 2.5G switch on a printed mount | buy | TP-Link TL-SG108S-M2: 8 × 2.5G, fanless, 158 mm wide |
 | T1 Plus U4 | DAC + Jetson shelf | print | Topping DX1 II on the right now; the Jetson Orin Nano Super takes the left half in May |
 | T1 Plus U1–3 | Mac Studio on 0.5U heavy-duty shelf | buy | Bought shelf: 25 kg rating; intake underneath, exhaust out the back |
 | T1 Plus U1 | Pass-through panel | print | Power cords from the UPS enter here |
@@ -32,7 +32,6 @@ Patch jack n goes to switch port Pn with a 0.15 m patch of the same colour.
 | P6 | purple | Dell 16 Plus (dock slot 2) | 2 m flat + USB-C adapter |
 | P7 | purple | MacBook Air dock (from March) | 2 m flat to the dock |
 | P8 | blue | Bench jack (ArmPi, visitors) | existing cable |
-| SFP+ | blue | Future 10G link (Studio or NAS) | needs a module |
 
 ## Power (UPS outlets)
 
@@ -50,13 +49,13 @@ Patch jack n goes to switch port Pn with a 0.15 m patch of the same colour.
 
 Worst case on battery: 267 W of 880 W. No power strip goes into the UPS.
 
-## Buy now ($458–534)
+## Buy now ($425–503)
 
 | Item | Qty | Price | Status | Note |
 | --- | ---: | ---: | --- | --- |
 | [DeskPi RackMate T1 Plus, 8U 10" frame, 260 mm deep](https://www.newegg.com/52pi-t1-plus-silver-rack-cabinet/p/2BA-01UE-00040) | 1 | $118–129 | Listed | About $118 on Amazon late Nov; $109–129 price history |
 | [52Pi 0.5U heavy-duty rack shelf (Studio)](https://www.newegg.com/52pi-0-5u-high-duty-rack-shelf/p/2BA-01UE-00022) | 1 | $28 | Listed | Rated 25 kg; listed for RackMate T0/T1, confirm it fits the Plus |
-| [Unmanaged switch, 8 × 2.5G + 1 × 10G SFP+](https://www.newegg.com/yulinca-8x2-5g-1x10g-sfp-unmanaged/p/0XP-06PV-001X4) | 1 | $83–91 | Listed | YuLinca / Binardat class; body must be ≤ 210 mm wide |
+| [TP-Link TL-SG108S-M2, 8 × 2.5G unmanaged switch](https://www.tp-link.com/us/products/details/tl-sg108s-m2.html) | 1 | $50–60 | Listed | About $60 on 2026-11-23, $49.99 low this year. Buy the S model: the TL-SG108-M2 is 226 mm wide and will not fit between the rails |
 | [Topping DX1 II DAC / headphone amp](https://linsoul.com/products/topping-dx1-ii) | 1 | $119 | Listed | 100 × 100 × 32 mm, USB-C powered; skip if you already have one |
 | USB-C to USB-C data cable, 0.5 m | 1 | $8–10 | Estimate | DX1 rear to a Studio rear port, straight down |
 | Slim Cat6 patch cables, 0.15 m, rainbow colours | 8 | $14–20 | Estimate | Front patches: green, yellow, orange, red, 3 purple, blue |
