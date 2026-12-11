@@ -52,6 +52,7 @@ Fill in the TBD cells as nodes arrive. Keep addresses out: names only.
 | Dell 16 Plus | x86 Windows lab (Network+ / Security+ VMs) | TBD | Windows 11 Pro (planned) | TBD | TBD |
 | NAS (TrueNAS) | Backups, media library | In-rack 2U mini NAS: N100-class mini-ITX board + 4 × 2.5" SATA SSD (replaces the used-desktop plan) | TrueNAS | TBD | Planned (spring) |
 | Jetson Orin Nano Super | Edge / CUDA node for the ArmPi | — | JetPack | TBD | Planned (May) |
+| Lenovo ThinkCentre M920Q Tiny | Lab firewall: Proxmox with OPNsense VM + Pi-hole LXC, between the house LAN and the rack switch. Plan: [network-edge-plan.md](network-edge-plan.md) | i5-8500T, 16 GB, 256 GB NVMe, one 1 GbE port | Proxmox VE (planned) | TBD | Arriving 2026-12-15 |
 | Raspberry Pi / Arduino / other boards | Microcontroller and embedded projects | TBD | TBD | TBD | TBD |
 
 **Power:** the Studio is on a battery outlet of a CyberPower CP1350PFCLCD UPS, linked by USB. macOS shuts down at 50% UPS battery. A 54-second pull test under full GPU load passed on 2026-11-29.
@@ -252,6 +253,7 @@ Roles (2026-11-30): `clarissa` = HBIC orchestrator, `boothby` = @mentor, `coder`
 
 - Jetson: CUDA / TensorRT edge inference, reached over the tailnet.
 - Dell / Air: clients only, no model serving.
+- M920Q lab firewall (Proxmox + OPNsense + Pi-hole) and the Omada switch's VLANs: [network-edge-plan.md](network-edge-plan.md).
 
 ## 5. Hardening backlog
 
@@ -316,6 +318,7 @@ Add a row each time something surprises us. Newest at the bottom.
 | 2026-12-03 | Topping DX1 II as the Studio's DAC/headphone amp, on the rack's bridge shelf beside the Opal; it moves into the Opal's spot when Ethernet reaches the desk, leaving the other half for the Jetson | One USB-C cable for audio and power from the Studio, so no brick or UPS outlet; 100 × 32 mm fits a 1U shelf with the knob and jacks at the front. |
 | 2026-12-07 | Plan a fast storage tier between the Studio SSD and the NAS: one 2 TB NVMe in a USB4 enclosure on the Studio, bought later (on sale, or under 100 GB free) | The model library and datasets outgrow 512 GB, and the NAS over 2.5G is too slow for model loads. Studio was at 253 GB used, 64 GB of it models. Single drive, so re-downloadable data only until the NAS backs it up. |
 | 2026-12-08 | Drop the Opal Wi-Fi bridge from the rack plan (supersedes the bridge in the 2026-12-02 and 2026-12-03 rows). The Studio stays on its own Wi-Fi for internet; the unmanaged switch is rack-only until a house cable reaches patch jack 4. The DX1 takes the right half of the shelf, the Jetson the left | The Studio's Wi-Fi 7 link measured 634 Mbps down / 539 up; a Wi-Fi 5 bridge with 1G ports would roughly halve that for every wired node. Saves about $40. The NAS and Jetson get no internet until the cable run, and neither arrives before spring. |
+| 2026-12-11 | The M920Q is a lab firewall behind the ISP router (double NAT), not the house edge. One NIC handled as router-on-a-stick on the Omada ES206X-M2 (VLAN 10 house, VLAN 20 lab); Proxmox admin on the house side; OPNsense over pfSense | Leaves the house network untouched, so the ISP router is always the fallback; $0 in parts; reinforces the VLAN/NAT/DHCP/DNS coursework. Dual-NIC riser only if it later becomes the whole-house edge. |
 
 ## 8. Open questions for Austin
 
